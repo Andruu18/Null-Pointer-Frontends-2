@@ -1,0 +1,526 @@
+.layout {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 16rem 1fr;
+}
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 1.5rem 1rem;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+.logo {
+  display: block;
+  width: 9rem;
+  margin: 0 auto 1.5rem;
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.navItem {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3rem;
+  padding: 0.5rem 0.9rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text-h);
+  background: transparent;
+  border: none;
+  border-radius: 0.75rem;
+  text-decoration: none;
+  cursor: pointer;
+  text-align: left;
+}
+
+.navItem:hover {
+  background: var(--primary-bg);
+}
+
+.navItem:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.navActive {
+  background: var(--wine);
+  color: #fff;
+}
+
+.navActive:hover {
+  background: var(--wine-hover);
+}
+
+/* ---------- Contenido ---------- */
+.content {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding: 1rem 1.5rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.fontControls {
+  display: flex;
+  gap: 0.25rem;
+  margin-right: 0.5rem;
+}
+
+.fontBtn {
+  min-width: 3rem;
+  min-height: 3rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-h);
+  background: transparent;
+  border: 2px solid transparent;
+  border-radius: 0.6rem;
+  cursor: pointer;
+}
+
+.fontBtn[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: var(--primary-bg);
+}
+
+.fontBtn:focus-visible,
+.iconBtn:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.iconBtn {
+  width: 3rem;
+  height: 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-h);
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.iconBtn:hover {
+  background: var(--primary-bg);
+}
+
+.avatar {
+  width: 3rem;
+  height: 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: #fff;
+  background: var(--primary);
+  border-radius: 50%;
+}
+
+.main {
+  flex: 1;
+  padding: 1.5rem;
+}
+
+/* ---------- Banner ---------- */
+.banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 2rem;
+  margin-bottom: 1.5rem;
+  border-radius: 1rem;
+  background:
+    radial-gradient(circle at 90% 20%, var(--cream), transparent 55%),
+    var(--primary-bg);
+}
+
+.banner h1 {
+  font-size: 2rem;
+}
+
+.banner p {
+  margin-top: 0.4rem;
+  font-size: 1.2rem;
+  color: var(--text-h);
+}
+
+.sun {
+  color: #e8a317;
+  vertical-align: middle;
+}
+
+.bannerHeart {
+  flex-shrink: 0;
+  color: var(--wine);
+}
+
+/* ---------- Tarjetas ---------- */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+}
+
+.card {
+  padding: 1.25rem 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.card h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.3rem;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.meds {
+  grid-column: span 2;
+}
+
+.quick {
+  background: var(--primary-bg);
+}
+
+.today {
+  grid-column: span 2;
+}
+
+.badge,
+.badgeOk {
+  padding: 0.35rem 1rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fff;
+  border-radius: 999px;
+}
+
+.badge {
+  background: var(--wine);
+}
+
+.badgeOk {
+  background: var(--primary);
+}
+
+/* Medicación */
+.medRow {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.medIcon {
+  width: 4.5rem;
+  height: 4.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--wine);
+  background: var(--cream);
+  border-radius: 50%;
+}
+
+.medInfo {
+  flex: 1;
+  min-width: 10rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.medInfo strong {
+  font-size: 1.3rem;
+}
+
+.medInfo span {
+  font-size: 1.1rem;
+  color: var(--text-muted);
+}
+
+.takeBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3.5rem;
+  padding: 0.5rem 2rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--primary);
+  border: none;
+  border-radius: 0.8rem;
+  cursor: pointer;
+}
+
+.takeBtn:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+.takeBtn:focus-visible {
+  outline: 3px solid var(--text-h);
+  outline-offset: 2px;
+}
+
+.takeBtn:disabled {
+  background: var(--text-muted);
+  cursor: default;
+}
+
+/* Accesos rápidos */
+.quickGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.quickItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 6.5rem;
+  padding: 0.75rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-h);
+  background: var(--surface);
+  border-radius: 0.9rem;
+  text-decoration: none;
+  text-align: center;
+}
+
+.quickItem svg {
+  color: var(--primary);
+}
+
+.quickItem:hover {
+  box-shadow: 0 0 0 3px var(--primary);
+}
+
+.quickItem:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.quickWide {
+  grid-column: span 2;
+}
+
+/* Lo que viene hoy */
+.list {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+}
+
+.listItem {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.listItem svg:first-child {
+  color: var(--primary);
+}
+
+.listItem div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.listItem strong {
+  font-size: 1.15rem;
+}
+
+.listItem span {
+  font-size: 1.05rem;
+  color: var(--text-muted);
+}
+
+/* Familia */
+.seeAll {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--primary-hover);
+}
+
+.members {
+  display: flex;
+  gap: 1.25rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.members li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.members strong {
+  margin-top: 0.4rem;
+  font-size: 1.05rem;
+}
+
+.members span {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+}
+
+.memberAvatar {
+  width: 4rem;
+  height: 4rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--wine);
+  background: var(--cream);
+  border-radius: 50%;
+}
+
+/* SOS */
+.sos {
+  color: #fff;
+  background: var(--wine);
+  border-color: var(--wine);
+}
+
+.sos p {
+  margin: 0.75rem 0 1.25rem;
+  font-size: 1.05rem;
+}
+
+.sosBtn {
+  width: 100%;
+  min-height: 3.5rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--wine);
+  background: #fff;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.sosBtn:hover {
+  background: var(--cream);
+}
+
+.sosBtn:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+/* Pie */
+.footer {
+  padding: 1rem 1.5rem;
+  font-size: 1rem;
+  color: var(--text-muted);
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+
+/* ---------- Pantallas chicas ---------- */
+@media (max-width: 64rem) {
+  .grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .meds,
+  .today {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 48rem) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  /* El menú pasa a una barra fija abajo */
+  .sidebar {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 10;
+    height: auto;
+    padding: 0.25rem;
+    border-right: none;
+    border-top: 1px solid var(--border);
+  }
+
+  .logo {
+    display: none;
+  }
+
+  .nav {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+
+  .navItem {
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 5.5rem;
+    padding: 0.4rem;
+    font-size: 0.8rem;
+    text-align: center;
+  }
+
+  .main {
+    padding: 1rem 1rem 6rem;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .meds,
+  .today {
+    grid-column: auto;
+  }
+
+  .banner h1 {
+    font-size: 1.6rem;
+  }
+}

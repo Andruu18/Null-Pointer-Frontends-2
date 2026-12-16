@@ -1,0 +1,80 @@
+.page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background:
+    radial-gradient(circle at 10% 8%, var(--primary-bg), transparent 45%),
+    radial-gradient(circle at 90% 92%, var(--cream), transparent 45%),
+    var(--bg);
+}
+
+.card {
+  width: 100%;
+  max-width: 480px;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 40px 32px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.avatar {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #fff;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.card h1 {
+  font-size: 28px;
+}
+
+.role {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: var(--cream);
+  color: var(--wine);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.email {
+  margin-top: 10px;
+  font-size: 16px;
+  color: var(--text-muted);
+}
+
+.logoutBtn {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 28px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--wine);
+  background: transparent;
+  border: 2px solid var(--wine);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.logoutBtn:hover {
+  background: var(--wine);
+  color: #fff;
+}
+
+.logoutBtn:focus-visible {
+  outline: 4px solid var(--cream);
+  outline-offset: 2px;
+}
