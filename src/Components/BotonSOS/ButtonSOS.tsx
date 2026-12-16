@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import './BotonSOS.css';
+import './ButtonSOS.css';
 
 interface BotonSOSProps {
     telefono?: string;
