@@ -1,14 +1,6 @@
-import {
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type Dispatch,
-  type ReactNode,
-  type RefObject,
-  type SetStateAction,
-} from "react";
+import { useId, useState, type ReactNode } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router";
+import * as Popover from "@radix-ui/react-popover";
 import {
   Accessibility,
   Bell,
@@ -19,7 +11,8 @@ import {
 } from "lucide-react";
 import { clearToken, getTokenPayload } from "../../Auth/token";
 import { getFontScale, setFontScale, type FontScale } from "../../Utils/FontSize";
-import logo from "../../assets/Corazón de manos entrelazadas.png";
+// Recomendado: renombrar el archivo a logo-cerca.png (sin acentos ni espacios)
+import logo from "../../assets/Logo-Cerca.png";
 import styles from "./AppLayout.module.css";
 
 export type NavItem = {
@@ -46,43 +39,9 @@ const FONT_OPTIONS: { scale: FontScale; label: string; sampleSize: string }[] = 
   { scale: "large", label: "Grande", sampleSize: "1.45rem" },
 ];
 
-// Cierra un panel con clic afuera o con Escape
-function useDismiss(
-  containerRef: RefObject<HTMLElement | null>,
-  open: boolean,
-  setOpen: Dispatch<SetStateAction<boolean>>,
-  triggerRef: RefObject<HTMLElement | null>,
-) {
-  useEffect(() => {
-    if (!open) return;
-
-    const onPointerDown = (e: PointerEvent) => {
-      if (!containerRef.current?.contains(e.target as Node)) setOpen(false);
-    };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setOpen(false);
-        triggerRef.current?.focus();
-      }
-    };
-
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open, containerRef, setOpen, triggerRef]);
-}
-
 function AccessibilityMenu() {
-  const [open, setOpen] = useState(false);
   const [scale, setScale] = useState<FontScale>(getFontScale);
-  const wrapperRef = useRef<HTMLDivElement>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const panelId = useId();
-
-  useDismiss(wrapperRef, open, setOpen, buttonRef);
+  const titleId = useId();
 
   const handleScale = (next: FontScale) => {
     setFontScale(next);
@@ -90,33 +49,30 @@ function AccessibilityMenu() {
   };
 
   return (
-    <div
-      ref={wrapperRef}
-      className={styles.a11yWrapper}
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node)) setOpen(false);
-      }}
-    >
-      <button
-        ref={buttonRef}
-        type="button"
-        className={styles.iconBtn}
-        aria-label="Opciones de accesibilidad"
-        aria-expanded={open}
-        aria-controls={panelId}
-        onClick={() => setOpen((o) => !o)}
-      >
-        <Accessibility size={24} aria-hidden="true" />
-      </button>
+    <Popover.Root>
+      <Popover.Trigger asChild>
+        <button
+          type="button"
+          className={styles.iconBtn}
+          aria-label="Opciones de accesibilidad"
+        >
+          <Accessibility size={24} aria-hidden="true" />
+        </button>
+      </Popover.Trigger>
 
-      {open && (
-        <div id={panelId} className={styles.a11yPanel}>
-          <p className={styles.a11yTitle} id={`${panelId}-title`}>
+      <Popover.Portal>
+        <Popover.Content
+          className={styles.a11yPanel}
+          align="end"
+          sideOffset={8}
+          collisionPadding={16}
+        >
+          <p className={styles.a11yTitle} id={titleId}>
             Tamaño de letra
           </p>
           <div
             role="group"
-            aria-labelledby={`${panelId}-title`}
+            aria-labelledby={titleId}
             className={styles.fontOptions}
           >
             {FONT_OPTIONS.map((o) => (
@@ -134,9 +90,9 @@ function AccessibilityMenu() {
               </button>
             ))}
           </div>
-        </div>
-      )}
-    </div>
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
   );
 }
 
@@ -151,12 +107,8 @@ export default function AppLayout({
   const { pathname } = useLocation();
   const user = getTokenPayload();
 
+  // El panel "Más" se controla con estado para poder cerrarlo al navegar
   const [moreOpen, setMoreOpen] = useState(false);
-  const asideRef = useRef<HTMLElement>(null);
-  const moreBtnRef = useRef<HTMLButtonElement>(null);
-  const moreId = useId();
-
-  useDismiss(asideRef, moreOpen, setMoreOpen, moreBtnRef);
 
   const hasMore = nav.length > MOBILE_SLOTS;
   const extras = hasMore ? nav.slice(MOBILE_SLOTS - 1) : [];
@@ -176,7 +128,7 @@ export default function AppLayout({
 
   return (
     <div className={styles.layout}>
-      <aside ref={asideRef} className={styles.sidebar}>
+      <aside className={styles.sidebar}>
         <img className={styles.logo} src={logo} alt="Cerca" />
 
         <nav aria-label={navLabel} className={styles.nav}>
@@ -200,19 +152,45 @@ export default function AppLayout({
           })}
 
           {hasMore && (
-            <button
-              ref={moreBtnRef}
-              type="button"
-              className={`${styles.navItem} ${styles.moreBtn} ${
-                extraActive ? styles.navActive : ""
-              }`}
-              aria-expanded={moreOpen}
-              aria-controls={moreId}
-              onClick={() => setMoreOpen((o) => !o)}
-            >
-              <Ellipsis size={22} aria-hidden="true" />
-              <span>Más</span>
-            </button>
+            <Popover.Root open={moreOpen} onOpenChange={setMoreOpen}>
+              <Popover.Trigger asChild>
+                <button
+                  type="button"
+                  className={`${styles.navItem} ${styles.moreBtn} ${
+                    extraActive ? styles.navActive : ""
+                  }`}
+                >
+                  <Ellipsis size={22} aria-hidden="true" />
+                  <span>Más</span>
+                </button>
+              </Popover.Trigger>
+
+              <Popover.Portal>
+                <Popover.Content
+                  className={styles.moreSheet}
+                  side="top"
+                  align="end"
+                  sideOffset={8}
+                  collisionPadding={8}
+                  aria-label="Más secciones"
+                >
+                  {extras.map(({ to, label, icon: Icon, end }) => (
+                    <NavLink
+                      key={to}
+                      to={to}
+                      end={end}
+                      onClick={() => setMoreOpen(false)}
+                      className={({ isActive }) =>
+                        `${styles.navItem} ${isActive ? styles.navActive : ""}`
+                      }
+                    >
+                      <Icon size={24} aria-hidden="true" />
+                      <span>{label}</span>
+                    </NavLink>
+                  ))}
+                </Popover.Content>
+              </Popover.Portal>
+            </Popover.Root>
           )}
 
           <button
@@ -224,25 +202,6 @@ export default function AppLayout({
             <span>Cerrar sesión</span>
           </button>
         </nav>
-
-        {hasMore && moreOpen && (
-          <nav id={moreId} aria-label="Más secciones" className={styles.moreSheet}>
-            {extras.map(({ to, label, icon: Icon, end }) => (
-              <NavLink
-                key={to}
-                to={to}
-                end={end}
-                onClick={() => setMoreOpen(false)}
-                className={({ isActive }) =>
-                  `${styles.navItem} ${isActive ? styles.navActive : ""}`
-                }
-              >
-                <Icon size={24} aria-hidden="true" />
-                <span>{label}</span>
-              </NavLink>
-            ))}
-          </nav>
-        )}
       </aside>
 
       <div className={styles.content}>
