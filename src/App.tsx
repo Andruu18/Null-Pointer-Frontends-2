@@ -1,24 +1,20 @@
-import { useEffect } from "react";
-import { api } from "./services/api";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router";
+import ProtectedRoute from "./Auth/ProtectedRoute";
+import Home from "./Pages/Home/Home"
+import Login from "./Pages/Login/Login"
+import Register from "./Pages/Register/Register";
 
-function App() {
-  useEffect(() => {
-    const checkConnection = async () => {
-      try {
-        const data = await api.get("/health");
-
-        console.log(data);
-      } catch (error) {
-        console.error(error);
-      }
-    };
-
-    checkConnection();
-  }, []);
-
+export default function App() {
   return (
-    <h1>Mi aplicación</h1>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route element={<ProtectedRoute />}>
+          <Route path="/" element={<Home />} />
+        </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
-
-export default App;
