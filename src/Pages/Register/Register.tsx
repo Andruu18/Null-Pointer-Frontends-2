@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, Navigate, useNavigate } from "react-router";
-import { isLoggedIn, type Role } from "../Auth/token";
-import { postJson } from "../Auth/Request";
+import { isLoggedIn, type Role } from "../../Auth/token";
+import { postJson } from "../../Auth/Request";
 import styles from "./Register.module.css";
 
 type RegisterForm = {

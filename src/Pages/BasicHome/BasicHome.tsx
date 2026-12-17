@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router";
-import { clearToken, getTokenPayload } from "../Auth/token";
+import { clearToken, getTokenPayload } from "../../Auth/token";
 import styles from "./BasicHome.module.css";
 
 const ROLE_LABEL = {
