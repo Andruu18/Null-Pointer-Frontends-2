@@ -7,6 +7,8 @@ import Login from "./Pages/Login/Login";
 import MyGroups from "./Pages/MyGroups/MyGroups";
 import Permissions from "./Pages/Permissions/Permissions";
 import Register from "./Pages/Register/Register";
+import RoleRoute from "./Auth/RoleRoute";
+import Scam from "./Pages/Scam/Scam";
 
 export default function App() {
   return (
@@ -24,6 +26,9 @@ export default function App() {
           <Route path="/grupo/permisos" element={<Permissions />} />
           <Route path="/invitacion" element={<JoinGroup />} />
           <Route path="/invitacion/:code" element={<JoinGroup />} />
+          <Route element={<RoleRoute roles={["OLDER-ADULT"]} />}>
+            <Route path="/estafa" element={<Scam />} />
+          </Route>
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />

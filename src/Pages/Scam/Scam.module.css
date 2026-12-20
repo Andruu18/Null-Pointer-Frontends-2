@@ -1,0 +1,107 @@
+/* ---------- Formulario ---------- */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.form label {
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.form textarea {
+  width: 100%;
+  padding: 0.9rem 1rem;
+  font: inherit;
+  font-size: 1.2rem;
+  color: var(--text-h);
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 0.9rem;
+  resize: vertical;
+}
+
+.form textarea:focus {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.form textarea[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.help {
+  font-size: 1.05rem;
+  color: var(--text-muted);
+}
+
+.fieldError {
+  font-size: 1.05rem;
+  color: var(--danger);
+}
+
+.formError {
+  padding: 0.9rem 1rem;
+  font-size: 1.1rem;
+  color: var(--danger);
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  border-radius: 0.9rem;
+}
+
+/* ---------- Resultado ---------- */
+/* Deja lugar para la barra de arriba, que queda fija al bajar */
+.result {
+  scroll-margin-top: 6rem;
+}
+
+.risk {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  font-size: 1.5rem;
+  border-radius: 0.9rem;
+}
+
+.risk svg {
+  flex-shrink: 0;
+}
+
+.low {
+  color: var(--primary-hover);
+  background: var(--primary-bg);
+}
+
+.medium {
+  color: var(--wine);
+  background: var(--cream);
+}
+
+.high {
+  color: #fff;
+  background: var(--danger);
+}
+
+.subtitle {
+  margin: 0 0 0.5rem;
+  font-size: 1.2rem;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding-left: 1.5rem;
+  font-size: 1.15rem;
+}
+
+.disclaimer {
+  padding: 0.9rem 1rem;
+  font-size: 1.05rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+}
