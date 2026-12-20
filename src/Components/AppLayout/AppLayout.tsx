@@ -1,9 +1,10 @@
 import { useId, useState, type ReactNode } from "react";
-import { NavLink, useLocation, useNavigate } from "react-router";
+import { Link, NavLink, useLocation, useNavigate } from "react-router";
 import * as Popover from "@radix-ui/react-popover";
 import {
   Accessibility,
   Bell,
+  ChevronRight,
   Ellipsis,
   LogOut,
   UsersRound,
@@ -11,7 +12,8 @@ import {
 } from "lucide-react";
 import { clearToken, getTokenPayload } from "../../Auth/token";
 import { getFontScale, setFontScale, type FontScale } from "../../Utils/FontSize";
-// Recomendado: renombrar el archivo a logo-cerca.png (sin acentos ni espacios)
+import { clearActiveGroup, getActiveGroup } from "../../Utils/ActiveGroup";
+import { getGroupHomePath } from "../../Utils/Navigation";
 import logo from "../../assets/Logo-Cerca.png";
 import styles from "./AppLayout.module.css";
 
@@ -25,7 +27,7 @@ export type NavItem = {
 type Props = {
   nav: NavItem[];
   navLabel: string;
-  groupLabel?: string; // texto del grupo activo, arriba a la izquierda
+  groupLabel?: string; // nombre del grupo activo; si no viene, se usa el guardado
   notifications?: number; // cantidad sin leer
   children: ReactNode;
 };
@@ -119,8 +121,13 @@ export default function AppLayout({
       : pathname === item.to || pathname.startsWith(`${item.to}/`);
   const extraActive = extras.some(matches);
 
+  // Botón del grupo: lleva a "Mis grupos" (cuidador) o a "Mi grupo" (familiar y paciente)
+  const chipLabel = groupLabel ?? getActiveGroup()?.name ?? "Elegir grupo";
+  const groupPath = getGroupHomePath(user?.role);
+
   const handleLogout = () => {
     clearToken();
+    clearActiveGroup();
     navigate("/login", { replace: true });
   };
 
@@ -206,12 +213,12 @@ export default function AppLayout({
 
       <div className={styles.content}>
         <header className={styles.topbar}>
-          {groupLabel && (
-            <div className={styles.groupChip}>
-              <UsersRound size={20} aria-hidden="true" />
-              <span>{groupLabel}</span>
-            </div>
-          )}
+          <Link to={groupPath} className={styles.groupChip}>
+            <UsersRound size={20} aria-hidden="true" />
+            <span className={styles.srOnly}>Grupo activo: </span>
+            <span className={styles.groupChipText}>{chipLabel}</span>
+            <ChevronRight size={18} aria-hidden="true" className={styles.groupChipArrow} />
+          </Link>
 
           <div className={styles.topActions}>
             <AccessibilityMenu />

@@ -3,6 +3,7 @@ import { useForm } from "react-hook-form";
 import { Link, Navigate, useNavigate } from "react-router";
 import { isLoggedIn,setToken } from "../../Auth/token";
 import { postJson } from "../../Auth/Request";
+import { takeAfterLogin } from "../../Auth/AfteLogin";
 import styles from "./Login.module.css";
 
 type LoginForm = { email: string; password: string };
@@ -27,7 +28,7 @@ export default function Login() {
         return;
       }
       setToken(body.token);
-      navigate("/", { replace: true });
+      navigate(takeAfterLogin(), { replace: true });
     } catch (error) {
       setServerError(
         error instanceof Error ? error.message : "No se pudo conectar con el servidor",

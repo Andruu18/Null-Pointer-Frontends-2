@@ -107,24 +107,51 @@
   border-bottom: 1px solid var(--border);
 }
 
+/* Botón del grupo activo: lleva a "Mi grupo" o "Mis grupos" */
 .groupChip {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
   min-width: 0;
-  padding: 0.45rem 1rem;
+  min-height: 3rem;
+  padding: 0.45rem 0.9rem 0.45rem 1rem;
   font-size: 1rem;
   font-weight: 600;
   color: var(--text-h);
+  text-decoration: none;
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 999px;
+  cursor: pointer;
 }
 
-.groupChip span {
+.groupChip:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.groupChipText {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.groupChipArrow {
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+/* Texto solo para lectores de pantalla */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .topActions {

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { NavLink } from "react-router";
+import { Link, NavLink } from "react-router";
 import {
   Activity,
   Bell,
@@ -8,19 +8,17 @@ import {
   ChevronRight,
   ClipboardCheck,
   HeartHandshake,
-  House,
-  Lock,
   MessageCircle,
   Pill,
   Send,
   ShieldAlert,
-  ShieldCheck,
-  User,
   UserPlus,
+  Users,
 } from "lucide-react";
-import AppLayout, { type NavItem } from "../../Components/AppLayout/AppLayout";
+import AppLayout from "../../Components/AppLayout/AppLayout";
 import { getTokenPayload } from "../../Auth/token";
 import { getInitials } from "../../Utils/Initials";
+import { getNav, getNavLabel } from "../../Utils/Navigation";
 import ui from "../Dashboard.module.css";
 
 // TEMPORAL: datos de ejemplo hasta que existan los módulos reales
@@ -35,27 +33,12 @@ const GROUP = {
   ],
 };
 
-// Las rutas que todavía no existen redirigen a "/" por el catch-all de App.tsx
-const NAV: NavItem[] = [
-  { to: "/", label: "Resumen familiar", icon: House, end: true },
-  { to: "/seguimiento", label: "Seguimiento", icon: Activity },
-  { to: "/alertas", label: "Alertas", icon: Bell },
-  { to: "/mensajes", label: "Mensajes", icon: MessageCircle },
-  { to: "/permisos", label: "Permisos", icon: ShieldCheck },
-  { to: "/perfil", label: "Mi perfil", icon: User },
-];
-
 export default function FamilyHome() {
   const user = getTokenPayload();
   const [acknowledged, setAcknowledged] = useState(false);
 
   return (
-    <AppLayout
-      nav={NAV}
-      navLabel="Navegación familiar"
-      groupLabel={`${GROUP.name} · ${PATIENT.first}`}
-      notifications={2}
-    >
+    <AppLayout nav={getNav(user?.role)} navLabel={getNavLabel(user?.role)} notifications={2}>
       <section className={ui.hero}>
         <div className={ui.titleRow}>
           <h1>¡Hola, {user?.name}!</h1>
@@ -171,9 +154,9 @@ export default function FamilyHome() {
                 <MessageCircle size={28} aria-hidden="true" />
                 <span>Mensajes</span>
               </NavLink>
-              <NavLink to="/permisos" className={ui.quickTile}>
-                <Lock size={28} aria-hidden="true" />
-                <span>Permisos</span>
+              <NavLink to="/grupo" className={ui.quickTile}>
+                <Users size={28} aria-hidden="true" />
+                <span>Mi grupo</span>
               </NavLink>
             </div>
           </section>
@@ -213,11 +196,10 @@ export default function FamilyHome() {
               </p>
             </div>
           </div>
-          {/* TEMPORAL: las invitaciones llegan con la tarjeta de invitaciones */}
-          <button className={`${ui.btn} ${ui.btnOutline}`}>
+          <Link to="/grupo" className={`${ui.btn} ${ui.btnOutline}`}>
             <UserPlus size={20} aria-hidden="true" />
             Invitar integrante
-          </button>
+          </Link>
         </div>
 
         <ul className={ui.members}>
@@ -227,7 +209,7 @@ export default function FamilyHome() {
                 {getInitials(m.name)}
               </span>
               <div className={ui.rowText}>
-                <strong>{m.name}</strong>
+                <p>{m.name}</p>
                 <span>{m.detail}</span>
               </div>
             </li>

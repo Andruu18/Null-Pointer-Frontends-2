@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { NavLink } from "react-router";
+import { Link, NavLink } from "react-router";
 import {
   Bell,
   CalendarDays,
@@ -7,17 +7,16 @@ import {
   ClipboardList,
   Clock,
   Heart,
-  House,
   MessageSquarePlus,
   Pill,
   Plus,
   Stethoscope,
-  User,
   Users,
 } from "lucide-react";
-import AppLayout, { type NavItem } from "../../Components/AppLayout/AppLayout";
+import AppLayout from "../../Components/AppLayout/AppLayout";
 import { getTokenPayload } from "../../Auth/token";
 import { getInitials } from "../../Utils/Initials";
+import { getNav, getNavLabel } from "../../Utils/Navigation";
 import ui from "../Dashboard.module.css";
 
 // TEMPORAL: datos de ejemplo hasta que existan los módulos reales
@@ -36,22 +35,11 @@ const GROUPS = [
   },
 ];
 
-// Las rutas que todavía no existen redirigen a "/" por el catch-all de App.tsx
-const NAV: NavItem[] = [
-  { to: "/", label: "Panel de cuidados", icon: House, end: true },
-  { to: "/agenda", label: "Agenda", icon: CalendarDays },
-  { to: "/medicacion", label: "Medicación", icon: Pill },
-  { to: "/observaciones", label: "Observaciones", icon: ClipboardList },
-  { to: "/alertas", label: "Alertas", icon: Bell },
-  { to: "/perfil", label: "Mi perfil", icon: User },
-];
-
 export default function CaregiverHome() {
   const user = getTokenPayload();
   const [confirmedAt, setConfirmedAt] = useState<string | null>(null);
   const [activeId, setActiveId] = useState(GROUPS[0].id);
 
-  const active = GROUPS.find((g) => g.id === activeId) ?? GROUPS[0];
   const overdue = confirmedAt === null;
 
   // Una toma registrada no se desmarca: queda en el historial
@@ -61,12 +49,7 @@ export default function CaregiverHome() {
     );
 
   return (
-    <AppLayout
-      nav={NAV}
-      navLabel="Navegación de cuidador"
-      groupLabel={`Grupo: ${active.name} · ${active.patient.split(" ")[0]}`}
-      notifications={1}
-    >
+    <AppLayout nav={getNav(user?.role)} navLabel={getNavLabel(user?.role)} notifications={1}>
       <section className={ui.hero}>
         <div className={ui.titleRow}>
           <h1>¡Buen día, {user?.name}!</h1>
@@ -216,16 +199,22 @@ export default function CaregiverHome() {
       </div>
 
       <section className={`${ui.card} ${ui.cardCol}`} aria-labelledby="groups-title">
-        <div className={ui.groupTitle}>
-          <Users size={28} aria-hidden="true" />
-          <div>
-            <h2 id="groups-title" className={ui.cardTitle}>
-              Mis grupos familiares
-            </h2>
-            <p>
-              Tu acceso se valida por grupo y por autorización vigente de cada persona mayor.
-            </p>
+        <div className={ui.cardHeader}>
+          <div className={ui.groupTitle}>
+            <Users size={28} aria-hidden="true" />
+            <div>
+              <h2 id="groups-title" className={ui.cardTitle}>
+                Mis grupos familiares
+              </h2>
+              <p>
+                Tu acceso se valida por grupo y por autorización vigente de cada persona mayor.
+              </p>
+            </div>
           </div>
+          <Link to="/grupos" className={`${ui.btn} ${ui.btnOutline}`}>
+            <Users size={20} aria-hidden="true" />
+            Ver mis grupos
+          </Link>
         </div>
 
         <div className={ui.rows}>

@@ -1,23 +1,21 @@
 import { useState } from "react";
-import { NavLink } from "react-router";
+import { Link, NavLink } from "react-router";
 import {
-  Bell,
   Brain,
   CalendarDays,
   Check,
   HeartHandshake,
-  House,
   Phone,
   Pill,
   ShieldAlert,
   SlidersHorizontal,
   Sun,
-  User,
   Users,
 } from "lucide-react";
-import AppLayout, { type NavItem } from "../../Components/AppLayout/AppLayout";
+import AppLayout from "../../Components/AppLayout/AppLayout";
 import { getTokenPayload } from "../../Auth/token";
 import { getInitials } from "../../Utils/Initials";
+import { getNav, getNavLabel } from "../../Utils/Navigation";
 import ui from "../Dashboard.module.css";
 
 // TEMPORAL: datos de ejemplo hasta que existan los módulos reales
@@ -35,16 +33,6 @@ const GROUP = {
     { id: 4, name: "Mariana Ruiz", detail: "Cuidadora · Remedios", tone: "tWine" },
   ],
 };
-
-// Las rutas que todavía no existen redirigen a "/" por el catch-all de App.tsx
-const NAV: NavItem[] = [
-  { to: "/", label: "Mi día", icon: House, end: true },
-  { to: "/medicacion", label: "Medicación", icon: Pill },
-  { to: "/familia", label: "Mi familia", icon: Users },
-  { to: "/estafa", label: "¿Es estafa?", icon: ShieldAlert },
-  { to: "/alertas", label: "Alertas y SOS", icon: Bell },
-  { to: "/perfil", label: "Mi perfil", icon: User },
-];
 
 const getGreeting = () => {
   const hour = new Date().getHours();
@@ -70,7 +58,7 @@ export default function PacientHome() {
   };
 
   return (
-    <AppLayout nav={NAV} navLabel="Principal">
+    <AppLayout nav={getNav(user?.role)} navLabel={getNavLabel(user?.role)}>
       <section className={ui.hero}>
         <div className={ui.titleRow}>
           <h1>
@@ -110,7 +98,6 @@ export default function PacientHome() {
 
           <button
             className={`${ui.btn} ${ui.btnPrimary} ${ui.btnBlock}`}
-            aria-pressed={taken}
             onClick={handleToggleTaken}
           >
             <Check size={22} aria-hidden="true" />
@@ -139,13 +126,13 @@ export default function PacientHome() {
       </div>
 
       <section className={ui.quickRow} aria-label="Accesos rápidos">
-        <NavLink to="/familia" className={ui.quickCard}>
+        <NavLink to="/grupo" className={ui.quickCard}>
           <span className={`${ui.circle} ${ui.circleLg} ${ui.tSoft}`} aria-hidden="true">
             <Users size={26} />
           </span>
           <span className={ui.quickText}>
-            <strong>Mi familia</strong>
-            <span>1 mensaje nuevo</span>
+            <strong>Mi grupo</strong>
+            <span>Tu familia y quién ve qué</span>
           </span>
         </NavLink>
 
@@ -180,11 +167,10 @@ export default function PacientHome() {
               <p>Vos elegís qué puede ver cada integrante y podés cambiarlo cuando quieras.</p>
             </div>
           </div>
-          {/* TEMPORAL: la pantalla de permisos todavía no existe */}
-          <button className={`${ui.btn} ${ui.btnOutline}`}>
+          <Link to="/grupo/permisos" className={`${ui.btn} ${ui.btnOutline}`}>
             <SlidersHorizontal size={20} aria-hidden="true" />
             Administrar permisos
-          </button>
+          </Link>
         </div>
 
         <ul className={ui.members}>

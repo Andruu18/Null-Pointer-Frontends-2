@@ -1,7 +1,11 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import ProtectedRoute from "./Auth/ProtectedRoute";
-import Home from "./Pages/Home/Home"
-import Login from "./Pages/Login/Login"
+import GroupDetail from "./Pages/GroupDetail/GroupDetail";
+import Home from "./Pages/Home/Home";
+import JoinGroup from "./Pages/JoinGroups/JoinGroup";
+import Login from "./Pages/Login/Login";
+import MyGroups from "./Pages/MyGroups/MyGroups";
+import Permissions from "./Pages/Permissions/Permissions";
 import Register from "./Pages/Register/Register";
 
 export default function App() {
@@ -10,9 +14,18 @@ export default function App() {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+
         <Route element={<ProtectedRoute />}>
           <Route path="/" element={<Home />} />
+
+          {/* Grupos familiares */}
+          <Route path="/grupos" element={<MyGroups />} />
+          <Route path="/grupo" element={<GroupDetail />} />
+          <Route path="/grupo/permisos" element={<Permissions />} />
+          <Route path="/invitacion" element={<JoinGroup />} />
+          <Route path="/invitacion/:code" element={<JoinGroup />} />
         </Route>
+
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
