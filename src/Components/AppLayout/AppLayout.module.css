@@ -107,25 +107,12 @@
   border-bottom: 1px solid var(--border);
 }
 
-.groupChip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-width: 0;
-  padding: 0.45rem 1rem;
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--text-h);
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-}
 
-.groupChip span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
+
+
+
+
+
 
 .topActions {
   display: flex;
@@ -400,12 +387,6 @@
 @media (max-width: 26rem) {
   .topbar {
     flex-wrap: wrap;
-  }
-
-  .groupChip {
-    order: 2;
-    flex-basis: 100%;
-    justify-content: center;
   }
 
   .topActions {

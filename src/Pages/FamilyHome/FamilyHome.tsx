@@ -7,55 +7,29 @@ import {
   Check,
   ChevronRight,
   ClipboardCheck,
-  HeartHandshake,
-  House,
-  Lock,
   MessageCircle,
   Pill,
   Send,
   ShieldAlert,
-  ShieldCheck,
-  User,
-  UserPlus,
+  Users,
 } from "lucide-react";
-import AppLayout, { type NavItem } from "../../Components/AppLayout/AppLayout";
+import AppLayout from "../../Components/AppLayout/AppLayout";
 import { getTokenPayload } from "../../Auth/token";
-import { getInitials } from "../../Utils/Initials";
+
+import { getNav, getNavLabel } from "../../Utils/Navigation";
 import ui from "../Dashboard.module.css";
+import MyGroupsCard from "../../Components/Groups/MyGroupCard";
 
 // TEMPORAL: datos de ejemplo hasta que existan los módulos reales
 const PATIENT = { name: "Rosa Pérez", first: "Rosa" };
-const GROUP = {
-  name: "Familia Pérez",
-  members: [
-    { id: 1, name: "Rosa Pérez", detail: "Adulto mayor", tone: "tSoft" },
-    { id: 2, name: "Lucía Pérez", detail: "Familiar · Admin", tone: "tPrimary" },
-    { id: 3, name: "Martín Pérez", detail: "Familiar · Alertas", tone: "tCream" },
-    { id: 4, name: "Mariana Ruiz", detail: "Cuidadora · Salud", tone: "tWine" },
-  ],
-};
 
-// Las rutas que todavía no existen redirigen a "/" por el catch-all de App.tsx
-const NAV: NavItem[] = [
-  { to: "/", label: "Resumen familiar", icon: House, end: true },
-  { to: "/seguimiento", label: "Seguimiento", icon: Activity },
-  { to: "/alertas", label: "Alertas", icon: Bell },
-  { to: "/mensajes", label: "Mensajes", icon: MessageCircle },
-  { to: "/permisos", label: "Permisos", icon: ShieldCheck },
-  { to: "/perfil", label: "Mi perfil", icon: User },
-];
 
 export default function FamilyHome() {
   const user = getTokenPayload();
   const [acknowledged, setAcknowledged] = useState(false);
 
   return (
-    <AppLayout
-      nav={NAV}
-      navLabel="Navegación familiar"
-      groupLabel={`${GROUP.name} · ${PATIENT.first}`}
-      notifications={2}
-    >
+    <AppLayout nav={getNav(user?.role)} navLabel={getNavLabel(user?.role)} notifications={2}>
       <section className={ui.hero}>
         <div className={ui.titleRow}>
           <h1>¡Hola, {user?.name}!</h1>
@@ -171,9 +145,9 @@ export default function FamilyHome() {
                 <MessageCircle size={28} aria-hidden="true" />
                 <span>Mensajes</span>
               </NavLink>
-              <NavLink to="/permisos" className={ui.quickTile}>
-                <Lock size={28} aria-hidden="true" />
-                <span>Permisos</span>
+              <NavLink to="/grupo" className={ui.quickTile}>
+                <Users size={28} aria-hidden="true" />
+                <span>Mis grupos</span>
               </NavLink>
             </div>
           </section>
@@ -200,40 +174,7 @@ export default function FamilyHome() {
         </div>
       </div>
 
-      <section className={`${ui.card} ${ui.cardCol}`} aria-labelledby="group-title">
-        <div className={ui.cardHeader}>
-          <div className={ui.groupTitle}>
-            <HeartHandshake size={28} aria-hidden="true" />
-            <div>
-              <h2 id="group-title" className={ui.cardTitle}>
-                Grupo familiar · {GROUP.name}
-              </h2>
-              <p>
-                {GROUP.members.length} integrantes activos · Permisos otorgados por {PATIENT.name}
-              </p>
-            </div>
-          </div>
-          {/* TEMPORAL: las invitaciones llegan con la tarjeta de invitaciones */}
-          <button className={`${ui.btn} ${ui.btnOutline}`}>
-            <UserPlus size={20} aria-hidden="true" />
-            Invitar integrante
-          </button>
-        </div>
-
-        <ul className={ui.members}>
-          {GROUP.members.map((m) => (
-            <li key={m.id} className={ui.member}>
-              <span className={`${ui.circle} ${ui[m.tone]}`} aria-hidden="true">
-                {getInitials(m.name)}
-              </span>
-              <div className={ui.rowText}>
-                <strong>{m.name}</strong>
-                <span>{m.detail}</span>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <MyGroupsCard/>
     </AppLayout>
   );
 }

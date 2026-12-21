@@ -6,12 +6,11 @@ import {
   Bell,
   Ellipsis,
   LogOut,
-  UsersRound,
   type LucideIcon,
 } from "lucide-react";
 import { clearToken, getTokenPayload } from "../../Auth/token";
 import { getFontScale, setFontScale, type FontScale } from "../../Utils/FontSize";
-// Recomendado: renombrar el archivo a logo-cerca.png (sin acentos ni espacios)
+import { clearActiveGroup } from "../../Utils/ActiveGroup";
 import logo from "../../assets/Logo-Cerca.png";
 import styles from "./AppLayout.module.css";
 
@@ -25,7 +24,7 @@ export type NavItem = {
 type Props = {
   nav: NavItem[];
   navLabel: string;
-  groupLabel?: string; // texto del grupo activo, arriba a la izquierda
+  groupLabel?: string; // nombre del grupo activo; si no viene, se usa el guardado
   notifications?: number; // cantidad sin leer
   children: ReactNode;
 };
@@ -99,7 +98,6 @@ function AccessibilityMenu() {
 export default function AppLayout({
   nav,
   navLabel,
-  groupLabel,
   notifications,
   children,
 }: Props) {
@@ -119,8 +117,10 @@ export default function AppLayout({
       : pathname === item.to || pathname.startsWith(`${item.to}/`);
   const extraActive = extras.some(matches);
 
+
   const handleLogout = () => {
     clearToken();
+    clearActiveGroup();
     navigate("/login", { replace: true });
   };
 
@@ -206,12 +206,6 @@ export default function AppLayout({
 
       <div className={styles.content}>
         <header className={styles.topbar}>
-          {groupLabel && (
-            <div className={styles.groupChip}>
-              <UsersRound size={20} aria-hidden="true" />
-              <span>{groupLabel}</span>
-            </div>
-          )}
 
           <div className={styles.topActions}>
             <AccessibilityMenu />

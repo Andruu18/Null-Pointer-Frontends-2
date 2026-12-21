@@ -1,24 +1,22 @@
 import { useState } from "react";
 import { NavLink } from "react-router";
 import {
-  Bell,
   Brain,
   CalendarDays,
   Check,
-  HeartHandshake,
-  House,
+
   Phone,
   Pill,
   ShieldAlert,
-  SlidersHorizontal,
+
   Sun,
-  User,
   Users,
 } from "lucide-react";
-import AppLayout, { type NavItem } from "../../Components/AppLayout/AppLayout";
+import AppLayout from "../../Components/AppLayout/AppLayout";
 import { getTokenPayload } from "../../Auth/token";
-import { getInitials } from "../../Utils/Initials";
+import { getNav, getNavLabel } from "../../Utils/Navigation";
 import ui from "../Dashboard.module.css";
+import MyGroupsCard from "../../Components/Groups/MyGroupCard";
 
 // TEMPORAL: datos de ejemplo hasta que existan los módulos reales
 const MEDICATION = { name: "Remedio de la presión", detail: "08:00 · 1 comprimido" };
@@ -26,25 +24,7 @@ const UPCOMING = [
   { id: 1, icon: Brain, title: "Taller de memoria", detail: "11:00 · Centro de jubilados" },
   { id: 2, icon: Phone, title: "Llamar a Lucía", detail: "17:00 · Tu hija" },
 ];
-const GROUP = {
-  name: "Familia Pérez",
-  members: [
-    { id: 1, name: "Lucía Pérez", detail: "Hija · Alertas SOS", tone: "tPrimary" },
-    { id: 2, name: "Martín Pérez", detail: "Hijo · Alertas SOS", tone: "tSoft" },
-    { id: 3, name: "Ana Pérez", detail: "Nieta · Mensajes", tone: "tCream" },
-    { id: 4, name: "Mariana Ruiz", detail: "Cuidadora · Remedios", tone: "tWine" },
-  ],
-};
 
-// Las rutas que todavía no existen redirigen a "/" por el catch-all de App.tsx
-const NAV: NavItem[] = [
-  { to: "/", label: "Mi día", icon: House, end: true },
-  { to: "/medicacion", label: "Medicación", icon: Pill },
-  { to: "/familia", label: "Mi familia", icon: Users },
-  { to: "/estafa", label: "¿Es estafa?", icon: ShieldAlert },
-  { to: "/alertas", label: "Alertas y SOS", icon: Bell },
-  { to: "/perfil", label: "Mi perfil", icon: User },
-];
 
 const getGreeting = () => {
   const hour = new Date().getHours();
@@ -70,7 +50,7 @@ export default function PacientHome() {
   };
 
   return (
-    <AppLayout nav={NAV} navLabel="Principal">
+    <AppLayout nav={getNav(user?.role)} navLabel={getNavLabel(user?.role)}>
       <section className={ui.hero}>
         <div className={ui.titleRow}>
           <h1>
@@ -110,7 +90,6 @@ export default function PacientHome() {
 
           <button
             className={`${ui.btn} ${ui.btnPrimary} ${ui.btnBlock}`}
-            aria-pressed={taken}
             onClick={handleToggleTaken}
           >
             <Check size={22} aria-hidden="true" />
@@ -139,13 +118,13 @@ export default function PacientHome() {
       </div>
 
       <section className={ui.quickRow} aria-label="Accesos rápidos">
-        <NavLink to="/familia" className={ui.quickCard}>
+        <NavLink to="/grupo" className={ui.quickCard}>
           <span className={`${ui.circle} ${ui.circleLg} ${ui.tSoft}`} aria-hidden="true">
             <Users size={26} />
           </span>
           <span className={ui.quickText}>
-            <strong>Mi familia</strong>
-            <span>1 mensaje nuevo</span>
+            <strong>Mi grupo</strong>
+            <span>Tu familia y quién ve qué</span>
           </span>
         </NavLink>
 
@@ -169,38 +148,9 @@ export default function PacientHome() {
         </section>
       </section>
 
-      <section className={`${ui.card} ${ui.cardCol}`} aria-labelledby="group-title">
-        <div className={ui.cardHeader}>
-          <div className={ui.groupTitle}>
-            <HeartHandshake size={28} aria-hidden="true" />
-            <div>
-              <h2 id="group-title" className={ui.cardTitle}>
-                Mi grupo familiar · {GROUP.name}
-              </h2>
-              <p>Vos elegís qué puede ver cada integrante y podés cambiarlo cuando quieras.</p>
-            </div>
-          </div>
-          {/* TEMPORAL: la pantalla de permisos todavía no existe */}
-          <button className={`${ui.btn} ${ui.btnOutline}`}>
-            <SlidersHorizontal size={20} aria-hidden="true" />
-            Administrar permisos
-          </button>
-        </div>
+    
 
-        <ul className={ui.members}>
-          {GROUP.members.map((m) => (
-            <li key={m.id} className={ui.member}>
-              <span className={`${ui.circle} ${ui[m.tone]}`} aria-hidden="true">
-                {getInitials(m.name)}
-              </span>
-              <div className={ui.rowText}>
-                <strong>{m.name}</strong>
-                <span>{m.detail}</span>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
+        <MyGroupsCard/>
     </AppLayout>
   );
 }
