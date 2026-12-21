@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import { History, Lock } from "lucide-react";
 import { putJson } from "../../Auth/Request";
-import { useApi } from "../../Hooks/UseApi";
+import { useApi } from "../../Hooks/useApi";
 import type {
   ConsentCategory,
   ConsentHistoryRow,
@@ -15,11 +15,11 @@ import {
   ROLE_LABEL,
 } from "../../Utils/GroupLabels";
 import { getInitials } from "../../Utils/Initials";
-import ui from "../Group/Group.module.css";
+import ui from "../../Pages/Group.module.css";
 
 type Props = {
   groupId: string;
-  personId: string; // la persona dueña de la información (quien está usando la app)
+  personId: string;
 };
 
 export default function PermissionsPanel({ groupId, personId }: Props) {

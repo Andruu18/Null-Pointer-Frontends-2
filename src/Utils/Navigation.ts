@@ -28,7 +28,7 @@ const FAMILY_NAV: NavItem[] = [
   { to: "/", label: "Resumen familiar", icon: House, end: true },
   { to: "/alertas", label: "Alertas", icon: Bell },
   { to: "/seguimiento", label: "Seguimiento", icon: Activity },
-  { to: "/grupo", label: "Mi grupo", icon: Users },
+  { to: "/grupos", label: "Mis grupos", icon: Users },
   { to: "/mensajes", label: "Mensajes", icon: MessageCircle },
   { to: "/perfil", label: "Mi perfil", icon: User },
 ];
@@ -55,5 +55,5 @@ export const getNavLabel = (role?: Role): string => {
   return "Navegación familiar";
 };
 
-// A dónde lleva el botón del grupo de la barra superior
-export const getGroupHomePath = (role?: Role) => (role === "CAREGIVER" ? "/grupos" : "/grupo");
+// Pantalla de grupos de cada rol: el paciente ve su grupo, el resto la lista "Mis grupos"
+export const getGroupHomePath = (role?: Role) => (role === "OLDER-ADULT" ? "/grupo" : "/grupos");

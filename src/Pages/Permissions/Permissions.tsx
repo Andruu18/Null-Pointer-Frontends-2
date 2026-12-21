@@ -1,13 +1,13 @@
 import { Link } from "react-router";
 import { ArrowLeft } from "lucide-react";
 import AppLayout from "../../Components/AppLayout/AppLayout";
-import PermissionsPanel from "../Group/PermissionsPanel";
+import PermissionsPanel from "../../Components/Groups/PermissionsPanel";
 import { getTokenPayload } from "../../Auth/token";
-import { useApi } from "../../Hooks/UseApi";
+import { useApi } from "../../Hooks/useApi";
 import type { MyGroup } from "../../Utils/GroupTypes";
 import { pickActiveGroup } from "../../Utils/ActiveGroup";
 import { getNav, getNavLabel } from "../../Utils/Navigation";
-import ui from "../Group/Group.module.css";
+import ui from "../Group.module.css";
 
 export default function Permissions() {
   const user = getTokenPayload();
@@ -15,7 +15,7 @@ export default function Permissions() {
   const active = groups ? pickActiveGroup(groups) : null;
 
   return (
-    <AppLayout nav={getNav(user?.role)} navLabel={getNavLabel(user?.role)} groupLabel={active?.name}>
+    <AppLayout nav={getNav(user?.role)} navLabel={getNavLabel(user?.role)}>
       <header className={ui.pageHeader}>
         <Link to="/grupo" className={ui.backLink}>
           <ArrowLeft size={20} aria-hidden="true" /> Volver a mi grupo
@@ -24,8 +24,8 @@ export default function Permissions() {
           <h1>Quién puede ver qué</h1>
         </div>
         <p className={ui.lead}>
-          Elegí qué información puede ver cada persona de {active?.name ?? "tu grupo"}. Los
-          cambios se aplican en el momento.
+          Elegí qué información puede ver cada persona de{" "}
+          {active?.name ?? "tu grupo"}. Los cambios se aplican en el momento.
         </p>
       </header>
 
@@ -33,7 +33,11 @@ export default function Permissions() {
       {error && (
         <div className={ui.formError} role="alert">
           {error}{" "}
-          <button type="button" className={`${ui.btn} ${ui.btnGhost}`} onClick={reload}>
+          <button
+            type="button"
+            className={`${ui.btn} ${ui.btnGhost}`}
+            onClick={reload}
+          >
             Reintentar
           </button>
         </div>
@@ -51,14 +55,19 @@ export default function Permissions() {
       {active && active.role !== "OLDER-ADULT" && (
         <section className={ui.card}>
           <p className={ui.cardText}>
-            Esta pantalla es para la persona dueña de la información. En {active.name} tu rol es
-            otro, así que los permisos los decide esa persona.
+            Esta pantalla es para la persona dueña de la información. En{" "}
+            {active.name} tu rol es otro, así que los permisos los decide esa
+            persona.
           </p>
         </section>
       )}
 
       {active && active.role === "OLDER-ADULT" && user && (
-        <PermissionsPanel key={active._id} groupId={active._id} personId={user.id} />
+        <PermissionsPanel
+          key={active._id}
+          groupId={active._id}
+          personId={user.id}
+        />
       )}
     </AppLayout>
   );

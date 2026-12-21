@@ -2,13 +2,14 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import ProtectedRoute from "./Auth/ProtectedRoute";
 import GroupDetail from "./Pages/GroupDetail/GroupDetail";
 import Home from "./Pages/Home/Home";
-import JoinGroup from "./Pages/JoinGroups/JoinGroup";
+import JoinGroup from "./Pages/JoinGroup/JoinGroup";
 import Login from "./Pages/Login/Login";
 import MyGroups from "./Pages/MyGroups/MyGroups";
 import Permissions from "./Pages/Permissions/Permissions";
 import Register from "./Pages/Register/Register";
 import RoleRoute from "./Auth/RoleRoute";
 import Scam from "./Pages/Scam/Scam";
+import GroupHistory from "./Pages/GroupHistory/GroupHistory";
 
 export default function App() {
   return (
@@ -19,13 +20,11 @@ export default function App() {
 
         <Route element={<ProtectedRoute />}>
           <Route path="/" element={<Home />} />
-
-          {/* Grupos familiares */}
+          <Route path="/grupo/historial" element={<GroupHistory />} />
           <Route path="/grupos" element={<MyGroups />} />
           <Route path="/grupo" element={<GroupDetail />} />
           <Route path="/grupo/permisos" element={<Permissions />} />
           <Route path="/invitacion" element={<JoinGroup />} />
-          <Route path="/invitacion/:code" element={<JoinGroup />} />
           <Route element={<RoleRoute roles={["OLDER-ADULT"]} />}>
             <Route path="/estafa" element={<Scam />} />
           </Route>

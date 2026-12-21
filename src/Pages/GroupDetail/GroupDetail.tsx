@@ -1,19 +1,32 @@
 import { useEffect, useId, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router";
-import { ArrowLeftRight, Lock, Pencil, Plus, ShieldCheck, Ticket } from "lucide-react";
+import {
+  ArrowLeftRight,
+  History,
+  Lock,
+  Pencil,
+  Plus,
+  ShieldCheck,
+  Ticket,
+  Trash2,
+} from "lucide-react";
 import AppLayout from "../../Components/AppLayout/AppLayout";
-import CreateGroupForm from "../Group/CreateGroupForm";
-import InvitationsSection from "../Group/InvitationsSection";
-import MembersSection from "../Group/MemberSection";
-import { patchJson } from "../../Auth/Request";
+import CreateGroupForm from "../../Components/Groups/CreateGroupForm";
+import InvitationsSection from "../../Components/Groups/InvitationsSection";
+import MembersSection from "../../Components/Groups/MembersSection";
+import { deleteJson, patchJson } from "../../Auth/Request";
 import { getTokenPayload } from "../../Auth/token";
-import { useApi } from "../../Hooks/UseApi";
+import { useApi } from "../../Hooks/useApi";
 import type { MyGroup } from "../../Utils/GroupTypes";
-import { pickActiveGroup, setActiveGroup } from "../../Utils/ActiveGroup";
+import {
+  clearActiveGroup,
+  pickActiveGroup,
+  setActiveGroup,
+} from "../../Utils/ActiveGroup";
 import { ROLE_LABEL } from "../../Utils/GroupLabels";
 import { getNav, getNavLabel } from "../../Utils/Navigation";
-import ui from "../Group/Group.module.css";
+import ui from "../Group.module.css";
 
 export default function GroupDetail() {
   const navigate = useNavigate();
@@ -26,7 +39,8 @@ export default function GroupDetail() {
 
   // Guarda el grupo que se está mostrando como grupo activo del dispositivo
   useEffect(() => {
-    if (activeId && activeName) setActiveGroup({ id: activeId, name: activeName });
+    if (activeId && activeName)
+      setActiveGroup({ id: activeId, name: activeName });
   }, [activeId, activeName]);
 
   const handleCreated = (group: { _id: string; name: string }) => {
@@ -34,21 +48,34 @@ export default function GroupDetail() {
     reload();
   };
 
+    // Al eliminar el grupo se vuelve a "Mis grupos"
+  const handleDeleted = () => {
+    clearActiveGroup();
+    navigate("/grupos", { replace: true });
+  };
+
   return (
-    <AppLayout nav={getNav(user?.role)} navLabel={getNavLabel(user?.role)} groupLabel={activeName}>
+    <AppLayout nav={getNav(user?.role)} navLabel={getNavLabel(user?.role)}>
       {loading && !groups && <p className={ui.muted}>Cargando tu grupo...</p>}
 
       {error && (
         <div className={ui.formError} role="alert">
           {error}{" "}
-          <button type="button" className={`${ui.btn} ${ui.btnGhost}`} onClick={reload}>
+          <button
+            type="button"
+            className={`${ui.btn} ${ui.btnGhost}`}
+            onClick={reload}
+          >
             Reintentar
           </button>
         </div>
       )}
 
       {groups && !active && (
-        <NoGroup canCreate={user?.role !== "OLDER-ADULT"} onCreated={handleCreated} />
+        <NoGroup
+          canCreate={user?.role !== "OLDER-ADULT"}
+          onCreated={handleCreated}
+        />
       )}
 
       {active && (
@@ -57,10 +84,14 @@ export default function GroupDetail() {
             <div className={ui.titleRow}>
               <h1>{active.name}</h1>
               {active.isAdmin && (
-                <span className={`${ui.pill} ${ui.pillWine}`}>Administrador/a</span>
+                <span className={`${ui.pill} ${ui.pillWine}`}>
+                  Administrador/a
+                </span>
               )}
             </div>
-            <p className={ui.lead}>Tu rol en este grupo: {ROLE_LABEL[active.role]}</p>
+            <p className={ui.lead}>
+              Tu rol en este grupo: {ROLE_LABEL[active.role]}
+            </p>
             <div className={ui.actions}>
               {active.isAdmin && (
                 <RenameGroup
@@ -76,9 +107,21 @@ export default function GroupDetail() {
                   className={`${ui.btn} ${ui.btnOutline}`}
                   onClick={() => navigate("/grupos")}
                 >
-                  <ArrowLeftRight size={20} aria-hidden="true" /> Cambiar de grupo
+                  <ArrowLeftRight size={20} aria-hidden="true" /> Cambiar de
+                  grupo
                 </button>
               )}
+              {active.isAdmin && (
+                <Link
+                  to="/grupo/historial"
+                  className={`${ui.btn} ${ui.btnOutline}`}
+                >
+                  <History size={20} aria-hidden="true" /> Historial de acciones
+                </Link>
+              )}
+              <Link to="/invitacion" className={`${ui.btn} ${ui.btnOutline}`}>
+                <Ticket size={20} aria-hidden="true" /> Unirme a otro grupo
+              </Link>
             </div>
           </header>
 
@@ -88,11 +131,14 @@ export default function GroupDetail() {
                 <ShieldCheck size={26} aria-hidden="true" /> Quién puede ver qué
               </h2>
               <p className={ui.cardText}>
-                Pertenecer al grupo no le da acceso a nadie a tu información. Vos elegís qué ve
-                cada persona y podés cambiarlo cuando quieras.
+                Pertenecer al grupo no le da acceso a nadie a tu información.
+                Vos elegís qué ve cada persona y podés cambiarlo cuando quieras.
               </p>
               <div className={ui.actions}>
-                <Link to="/grupo/permisos" className={`${ui.btn} ${ui.btnPrimary}`}>
+                <Link
+                  to="/grupo/permisos"
+                  className={`${ui.btn} ${ui.btnPrimary}`}
+                >
                   Elegir quién ve qué
                 </Link>
               </div>
@@ -103,8 +149,9 @@ export default function GroupDetail() {
                 <Lock size={24} aria-hidden="true" /> Privacidad
               </h2>
               <p className={ui.cardText}>
-                Para ver la agenda, la medicación, el seguimiento o la ubicación de una persona,
-                esa persona tiene que autorizarte desde su cuenta.
+                Para ver la agenda, la medicación, el seguimiento o la ubicación
+                de una persona, esa persona tiene que autorizarte desde su
+                cuenta.
               </p>
             </section>
           )}
@@ -114,11 +161,25 @@ export default function GroupDetail() {
             groupId={active._id}
             myId={user?.id ?? ""}
             isAdmin={active.isAdmin}
+            creatorId={active.createdBy?._id}
             onSelfChanged={reload}
           />
 
           {active.isAdmin && (
-            <InvitationsSection key={`inv-${active._id}`} groupId={active._id} />
+            <InvitationsSection
+              key={`inv-${active._id}`}
+              groupId={active._id}
+            />
+          )}
+
+          {/* Solo quien creó el grupo puede eliminarlo */}
+          {user && active.createdBy?._id === user.id && (
+            <DeleteGroup
+              key={`delete-${active._id}`}
+              groupId={active._id}
+              groupName={active.name}
+              onDeleted={handleDeleted}
+            />
           )}
         </>
       )}
@@ -152,11 +213,16 @@ function NoGroup({
       </header>
 
       <div className={ui.grid2}>
-        <section className={`${ui.card} ${ui.cardTint}`} aria-labelledby={joinTitleId}>
+        <section
+          className={`${ui.card} ${ui.cardTint}`}
+          aria-labelledby={joinTitleId}
+        >
           <h2 id={joinTitleId} className={ui.cardTitle}>
             <Ticket size={26} aria-hidden="true" /> Tengo un código
           </h2>
-          <p className={ui.cardText}>Ingresá el código que te pasaron para sumarte.</p>
+          <p className={ui.cardText}>
+            Ingresá el código que te pasaron para sumarte.
+          </p>
           <div className={ui.actions}>
             <Link to="/invitacion" className={`${ui.btn} ${ui.btnPrimary}`}>
               Ingresar código
@@ -207,20 +273,30 @@ function RenameGroup({
       setEditing(false);
       onRenamed();
     } catch (error) {
-      setServerError(error instanceof Error ? error.message : "No se pudo cambiar el nombre");
+      setServerError(
+        error instanceof Error ? error.message : "No se pudo cambiar el nombre",
+      );
     }
   };
 
   if (!editing) {
     return (
-      <button type="button" className={`${ui.btn} ${ui.btnOutline}`} onClick={() => setEditing(true)}>
+      <button
+        type="button"
+        className={`${ui.btn} ${ui.btnOutline}`}
+        onClick={() => setEditing(true)}
+      >
         <Pencil size={20} aria-hidden="true" /> Editar nombre
       </button>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className={`${ui.form} ${ui.card}`}>
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      noValidate
+      className={`${ui.form} ${ui.card}`}
+    >
       <div className={ui.field}>
         <label htmlFor={inputId}>Nuevo nombre del grupo</label>
         <input
@@ -231,7 +307,8 @@ function RenameGroup({
           aria-describedby={errors.name ? errorId : undefined}
           {...register("name", {
             required: "El nombre es obligatorio",
-            validate: (value) => value.trim().length >= 2 || "Mínimo 2 caracteres",
+            validate: (value) =>
+              value.trim().length >= 2 || "Mínimo 2 caracteres",
             maxLength: { value: 60, message: "Máximo 60 caracteres" },
           })}
         />
@@ -247,13 +324,106 @@ function RenameGroup({
         </div>
       )}
       <div className={ui.actions}>
-        <button type="submit" className={`${ui.btn} ${ui.btnPrimary}`} disabled={isSubmitting}>
+        <button
+          type="submit"
+          className={`${ui.btn} ${ui.btnPrimary}`}
+          disabled={isSubmitting}
+        >
           {isSubmitting ? "Guardando..." : "Guardar"}
         </button>
-        <button type="button" className={`${ui.btn} ${ui.btnGhost}`} onClick={() => setEditing(false)}>
+        <button
+          type="button"
+          className={`${ui.btn} ${ui.btnGhost}`}
+          onClick={() => setEditing(false)}
+        >
           Cancelar
         </button>
       </div>
     </form>
+  );
+}
+
+// ---------- Eliminar el grupo (solo quien lo creó) ----------
+function DeleteGroup({
+  groupId,
+  groupName,
+  onDeleted,
+}: {
+  groupId: string;
+  groupName: string;
+  onDeleted: () => void;
+}) {
+  const titleId = useId();
+  const [confirming, setConfirming] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const remove = async () => {
+    setDeleting(true);
+    setError(null);
+    try {
+      await deleteJson(`/groups/${groupId}`);
+      onDeleted();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "No se pudo eliminar el grupo",
+      );
+      setDeleting(false);
+    }
+  };
+
+  return (
+    <section className={ui.card} aria-labelledby={titleId}>
+      <h2 id={titleId} className={ui.cardTitle}>
+        <Trash2 size={24} aria-hidden="true" /> Eliminar grupo
+      </h2>
+      <p className={ui.cardText}>
+        Como creaste este grupo, podés eliminarlo. Todos los integrantes pierden
+        el acceso y se borran las invitaciones y los permisos. No se puede
+        deshacer.
+      </p>
+
+      {error && (
+        <div className={ui.formError} role="alert">
+          {error}
+        </div>
+      )}
+
+      {!confirming ? (
+        <div className={ui.actions}>
+          <button
+            type="button"
+            className={`${ui.btn} ${ui.btnDangerOutline}`}
+            onClick={() => setConfirming(true)}
+          >
+            <Trash2 size={20} aria-hidden="true" /> Eliminar grupo
+          </button>
+        </div>
+      ) : (
+        <div
+          className={ui.confirm}
+          role="group"
+          aria-label={`Confirmar eliminar ${groupName}`}
+        >
+          <p>¿Seguro que querés eliminar {groupName}? No se puede deshacer.</p>
+          <button
+            type="button"
+            className={`${ui.btn} ${ui.btnDanger}`}
+            disabled={deleting}
+            onClick={remove}
+          >
+            {deleting ? "Eliminando..." : "Sí, eliminar"}
+          </button>
+          <button
+            type="button"
+            className={`${ui.btn} ${ui.btnGhost}`}
+            disabled={deleting}
+            onClick={() => setConfirming(false)}
+          >
+            Cancelar
+          </button>
+        </div>
+      )}
+    </section>
   );
 }

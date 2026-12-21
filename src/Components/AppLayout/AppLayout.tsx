@@ -1,19 +1,16 @@
 import { useId, useState, type ReactNode } from "react";
-import { Link, NavLink, useLocation, useNavigate } from "react-router";
+import { NavLink, useLocation, useNavigate } from "react-router";
 import * as Popover from "@radix-ui/react-popover";
 import {
   Accessibility,
   Bell,
-  ChevronRight,
   Ellipsis,
   LogOut,
-  UsersRound,
   type LucideIcon,
 } from "lucide-react";
 import { clearToken, getTokenPayload } from "../../Auth/token";
 import { getFontScale, setFontScale, type FontScale } from "../../Utils/FontSize";
-import { clearActiveGroup, getActiveGroup } from "../../Utils/ActiveGroup";
-import { getGroupHomePath } from "../../Utils/Navigation";
+import { clearActiveGroup } from "../../Utils/ActiveGroup";
 import logo from "../../assets/Logo-Cerca.png";
 import styles from "./AppLayout.module.css";
 
@@ -101,7 +98,6 @@ function AccessibilityMenu() {
 export default function AppLayout({
   nav,
   navLabel,
-  groupLabel,
   notifications,
   children,
 }: Props) {
@@ -121,9 +117,6 @@ export default function AppLayout({
       : pathname === item.to || pathname.startsWith(`${item.to}/`);
   const extraActive = extras.some(matches);
 
-  // Botón del grupo: lleva a "Mis grupos" (cuidador) o a "Mi grupo" (familiar y paciente)
-  const chipLabel = groupLabel ?? getActiveGroup()?.name ?? "Elegir grupo";
-  const groupPath = getGroupHomePath(user?.role);
 
   const handleLogout = () => {
     clearToken();
@@ -213,12 +206,6 @@ export default function AppLayout({
 
       <div className={styles.content}>
         <header className={styles.topbar}>
-          <Link to={groupPath} className={styles.groupChip}>
-            <UsersRound size={20} aria-hidden="true" />
-            <span className={styles.srOnly}>Grupo activo: </span>
-            <span className={styles.groupChipText}>{chipLabel}</span>
-            <ChevronRight size={18} aria-hidden="true" className={styles.groupChipArrow} />
-          </Link>
 
           <div className={styles.topActions}>
             <AccessibilityMenu />

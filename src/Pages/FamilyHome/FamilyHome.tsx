@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, NavLink } from "react-router";
+import { NavLink } from "react-router";
 import {
   Activity,
   Bell,
@@ -7,31 +7,22 @@ import {
   Check,
   ChevronRight,
   ClipboardCheck,
-  HeartHandshake,
   MessageCircle,
   Pill,
   Send,
   ShieldAlert,
-  UserPlus,
   Users,
 } from "lucide-react";
 import AppLayout from "../../Components/AppLayout/AppLayout";
 import { getTokenPayload } from "../../Auth/token";
-import { getInitials } from "../../Utils/Initials";
+
 import { getNav, getNavLabel } from "../../Utils/Navigation";
 import ui from "../Dashboard.module.css";
+import MyGroupsCard from "../../Components/Groups/MyGroupCard";
 
 // TEMPORAL: datos de ejemplo hasta que existan los módulos reales
 const PATIENT = { name: "Rosa Pérez", first: "Rosa" };
-const GROUP = {
-  name: "Familia Pérez",
-  members: [
-    { id: 1, name: "Rosa Pérez", detail: "Adulto mayor", tone: "tSoft" },
-    { id: 2, name: "Lucía Pérez", detail: "Familiar · Admin", tone: "tPrimary" },
-    { id: 3, name: "Martín Pérez", detail: "Familiar · Alertas", tone: "tCream" },
-    { id: 4, name: "Mariana Ruiz", detail: "Cuidadora · Salud", tone: "tWine" },
-  ],
-};
+
 
 export default function FamilyHome() {
   const user = getTokenPayload();
@@ -156,7 +147,7 @@ export default function FamilyHome() {
               </NavLink>
               <NavLink to="/grupo" className={ui.quickTile}>
                 <Users size={28} aria-hidden="true" />
-                <span>Mi grupo</span>
+                <span>Mis grupos</span>
               </NavLink>
             </div>
           </section>
@@ -183,39 +174,7 @@ export default function FamilyHome() {
         </div>
       </div>
 
-      <section className={`${ui.card} ${ui.cardCol}`} aria-labelledby="group-title">
-        <div className={ui.cardHeader}>
-          <div className={ui.groupTitle}>
-            <HeartHandshake size={28} aria-hidden="true" />
-            <div>
-              <h2 id="group-title" className={ui.cardTitle}>
-                Grupo familiar · {GROUP.name}
-              </h2>
-              <p>
-                {GROUP.members.length} integrantes activos · Permisos otorgados por {PATIENT.name}
-              </p>
-            </div>
-          </div>
-          <Link to="/grupo" className={`${ui.btn} ${ui.btnOutline}`}>
-            <UserPlus size={20} aria-hidden="true" />
-            Invitar integrante
-          </Link>
-        </div>
-
-        <ul className={ui.members}>
-          {GROUP.members.map((m) => (
-            <li key={m.id} className={ui.member}>
-              <span className={`${ui.circle} ${ui[m.tone]}`} aria-hidden="true">
-                {getInitials(m.name)}
-              </span>
-              <div className={ui.rowText}>
-                <p>{m.name}</p>
-                <span>{m.detail}</span>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <MyGroupsCard/>
     </AppLayout>
   );
 }

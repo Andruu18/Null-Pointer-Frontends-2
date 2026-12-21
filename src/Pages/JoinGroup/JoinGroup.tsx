@@ -1,24 +1,25 @@
 import { useId, useState } from "react";
 import { useForm } from "react-hook-form";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { Check, Ticket, X } from "lucide-react";
 import AppLayout from "../../Components/AppLayout/AppLayout";
-import type { Role } from "../../Auth/token";
 import { getTokenPayload } from "../../Auth/token";
 import { postJson } from "../../Auth/Request";
-import { useApi } from "../../Hooks/UseApi";
+import { useApi } from "../../Hooks/useApi";
 import type { InvitationPreview } from "../../Utils/GroupTypes";
 import { setActiveGroup } from "../../Utils/ActiveGroup";
-import { formatDateTime, ROLE_LABEL } from "../../Utils/GroupLabels";
+import { formatDateTime } from "../../Utils/GroupLabels";
 import { getNav, getNavLabel } from "../../Utils/Navigation";
-import ui from "../Group/Group.module.css";
+import ui from "../Group.module.css";
 
-// Saca espacios y guiones, y pasa a mayúsculas: "abcd-2345" -> "ABCD2345"
+
 const normalizeCode = (value: string) => value.replace(/[\s-]/g, "").toUpperCase();
 
 export default function JoinGroup() {
-  const { code } = useParams();
   const user = getTokenPayload();
+
+    // El código vive en la pantalla, no en la dirección
+  const [code, setCode] = useState<string | null>(null);
 
   return (
     <AppLayout nav={getNav(user?.role)} navLabel={getNavLabel(user?.role)}>
@@ -31,14 +32,17 @@ export default function JoinGroup() {
         </p>
       </header>
 
-      {code ? <InvitationCard key={code} code={normalizeCode(code)} /> : <EnterCode />}
+      {code ? (
+        <InvitationCard key={code} code={code} onBack={() => setCode(null)} />
+      ) : (
+        <EnterCode onSubmit={setCode} />
+      )}
     </AppLayout>
   );
 }
 
 // ---------- Paso 1: escribir el código ----------
-function EnterCode() {
-  const navigate = useNavigate();
+function EnterCode({ onSubmit }: { onSubmit: (code: string) => void }) {
   const inputId = useId();
   const errorId = useId();
   const {
@@ -47,13 +51,13 @@ function EnterCode() {
     formState: { errors },
   } = useForm<{ code: string }>();
 
-  const onSubmit = ({ code }: { code: string }) => {
-    navigate(`/invitacion/${encodeURIComponent(normalizeCode(code))}`);
-  };
-
   return (
     <section className={ui.card}>
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className={ui.form}>
+      <form
+        onSubmit={handleSubmit(({ code }) => onSubmit(normalizeCode(code)))}
+        noValidate
+        className={ui.form}
+      >
         <div className={ui.field}>
           <label htmlFor={inputId}>Código de invitación</label>
           <input
@@ -88,7 +92,7 @@ function EnterCode() {
 }
 
 // ---------- Paso 2: ver la invitación y decidir ----------
-function InvitationCard({ code }: { code: string }) {
+function InvitationCard({ code, onBack }: { code: string; onBack: () => void }) {
   const navigate = useNavigate();
   const titleId = useId();
   const path = `/invitations/${encodeURIComponent(code)}`;
@@ -100,9 +104,7 @@ function InvitationCard({ code }: { code: string }) {
     setStatus("accepting");
     setActionError(null);
     try {
-      const result = await postJson<{ groupId: string; groupName: string; role: Role }>(
-        `${path}/accept`,
-      );
+      const result = await postJson<{ groupId: string; groupName: string }>(`${path}/accept`);
       setActiveGroup({ id: result.groupId, name: result.groupName });
       navigate("/grupo", { replace: true });
     } catch (err) {
@@ -139,9 +141,9 @@ function InvitationCard({ code }: { code: string }) {
         </div>
         <p className={ui.cardText}>Pedile un código nuevo a quien te invitó.</p>
         <div className={ui.actions}>
-          <Link to="/invitacion" className={`${ui.btn} ${ui.btnOutline}`}>
+          <button type="button" className={`${ui.btn} ${ui.btnOutline}`} onClick={onBack}>
             Probar con otro código
-          </Link>
+          </button>
         </div>
       </section>
     );
@@ -174,10 +176,7 @@ function InvitationCard({ code }: { code: string }) {
           ? `${invitation.invitedBy} te invitó a ${invitation.groupName}`
           : `Te invitaron a ${invitation.groupName}`}
       </h2>
-      <p className={ui.cardText}>
-        Vas a entrar como <strong>{ROLE_LABEL[invitation.role]}</strong>. El código vence el{" "}
-        {formatDateTime(invitation.expiresAt)}.
-      </p>
+      <p className={ui.cardText}>El código vence el {formatDateTime(invitation.expiresAt)}.</p>
       <p className={ui.cardText}>
         Sumarte al grupo no te da acceso a la información de salud de nadie: cada persona decide
         qué compartir.
@@ -197,6 +196,9 @@ function InvitationCard({ code }: { code: string }) {
         <button type="button" className={`${ui.btn} ${ui.btnOutline}`} disabled={busy} onClick={reject}>
           <X size={20} aria-hidden="true" />
           {status === "rejecting" ? "Rechazando..." : "Rechazar"}
+        </button>
+        <button type="button" className={`${ui.btn} ${ui.btnGhost}`} disabled={busy} onClick={onBack}>
+          Usar otro código
         </button>
       </div>
     </section>

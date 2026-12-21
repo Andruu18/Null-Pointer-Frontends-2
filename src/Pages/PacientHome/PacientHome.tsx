@@ -1,22 +1,22 @@
 import { useState } from "react";
-import { Link, NavLink } from "react-router";
+import { NavLink } from "react-router";
 import {
   Brain,
   CalendarDays,
   Check,
-  HeartHandshake,
+
   Phone,
   Pill,
   ShieldAlert,
-  SlidersHorizontal,
+
   Sun,
   Users,
 } from "lucide-react";
 import AppLayout from "../../Components/AppLayout/AppLayout";
 import { getTokenPayload } from "../../Auth/token";
-import { getInitials } from "../../Utils/Initials";
 import { getNav, getNavLabel } from "../../Utils/Navigation";
 import ui from "../Dashboard.module.css";
+import MyGroupsCard from "../../Components/Groups/MyGroupCard";
 
 // TEMPORAL: datos de ejemplo hasta que existan los módulos reales
 const MEDICATION = { name: "Remedio de la presión", detail: "08:00 · 1 comprimido" };
@@ -24,15 +24,7 @@ const UPCOMING = [
   { id: 1, icon: Brain, title: "Taller de memoria", detail: "11:00 · Centro de jubilados" },
   { id: 2, icon: Phone, title: "Llamar a Lucía", detail: "17:00 · Tu hija" },
 ];
-const GROUP = {
-  name: "Familia Pérez",
-  members: [
-    { id: 1, name: "Lucía Pérez", detail: "Hija · Alertas SOS", tone: "tPrimary" },
-    { id: 2, name: "Martín Pérez", detail: "Hijo · Alertas SOS", tone: "tSoft" },
-    { id: 3, name: "Ana Pérez", detail: "Nieta · Mensajes", tone: "tCream" },
-    { id: 4, name: "Mariana Ruiz", detail: "Cuidadora · Remedios", tone: "tWine" },
-  ],
-};
+
 
 const getGreeting = () => {
   const hour = new Date().getHours();
@@ -156,37 +148,9 @@ export default function PacientHome() {
         </section>
       </section>
 
-      <section className={`${ui.card} ${ui.cardCol}`} aria-labelledby="group-title">
-        <div className={ui.cardHeader}>
-          <div className={ui.groupTitle}>
-            <HeartHandshake size={28} aria-hidden="true" />
-            <div>
-              <h2 id="group-title" className={ui.cardTitle}>
-                Mi grupo familiar · {GROUP.name}
-              </h2>
-              <p>Vos elegís qué puede ver cada integrante y podés cambiarlo cuando quieras.</p>
-            </div>
-          </div>
-          <Link to="/grupo/permisos" className={`${ui.btn} ${ui.btnOutline}`}>
-            <SlidersHorizontal size={20} aria-hidden="true" />
-            Administrar permisos
-          </Link>
-        </div>
+    
 
-        <ul className={ui.members}>
-          {GROUP.members.map((m) => (
-            <li key={m.id} className={ui.member}>
-              <span className={`${ui.circle} ${ui[m.tone]}`} aria-hidden="true">
-                {getInitials(m.name)}
-              </span>
-              <div className={ui.rowText}>
-                <strong>{m.name}</strong>
-                <span>{m.detail}</span>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
+        <MyGroupsCard/>
     </AppLayout>
   );
 }

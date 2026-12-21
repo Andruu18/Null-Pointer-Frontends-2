@@ -2,7 +2,7 @@ import { useId, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Plus } from "lucide-react";
 import { postJson } from "../../Auth/Request";
-import ui from "./Group.module.css";
+import ui from "../../Pages/Group.module.css";
 
 type Form = { name: string };
 type CreatedGroup = { _id: string; name: string };

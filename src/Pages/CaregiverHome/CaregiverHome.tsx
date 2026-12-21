@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, NavLink } from "react-router";
+import { NavLink } from "react-router";
 import {
   Bell,
   CalendarDays,
@@ -10,14 +10,13 @@ import {
   MessageSquarePlus,
   Pill,
   Plus,
-  Stethoscope,
-  Users,
+  Stethoscope
 } from "lucide-react";
 import AppLayout from "../../Components/AppLayout/AppLayout";
 import { getTokenPayload } from "../../Auth/token";
-import { getInitials } from "../../Utils/Initials";
 import { getNav, getNavLabel } from "../../Utils/Navigation";
 import ui from "../Dashboard.module.css";
+import MyGroupsCard from "../../Components/Groups/MyGroupCard";
 
 // TEMPORAL: datos de ejemplo hasta que existan los módulos reales
 const GROUPS = [
@@ -38,7 +37,7 @@ const GROUPS = [
 export default function CaregiverHome() {
   const user = getTokenPayload();
   const [confirmedAt, setConfirmedAt] = useState<string | null>(null);
-  const [activeId, setActiveId] = useState(GROUPS[0].id);
+
 
   const overdue = confirmedAt === null;
 
@@ -198,52 +197,7 @@ export default function CaregiverHome() {
         </div>
       </div>
 
-      <section className={`${ui.card} ${ui.cardCol}`} aria-labelledby="groups-title">
-        <div className={ui.cardHeader}>
-          <div className={ui.groupTitle}>
-            <Users size={28} aria-hidden="true" />
-            <div>
-              <h2 id="groups-title" className={ui.cardTitle}>
-                Mis grupos familiares
-              </h2>
-              <p>
-                Tu acceso se valida por grupo y por autorización vigente de cada persona mayor.
-              </p>
-            </div>
-          </div>
-          <Link to="/grupos" className={`${ui.btn} ${ui.btnOutline}`}>
-            <Users size={20} aria-hidden="true" />
-            Ver mis grupos
-          </Link>
-        </div>
-
-        <div className={ui.rows}>
-          {GROUPS.map((g) => (
-            <div key={g.id} className={`${ui.row} ${ui.rowBoxed}`}>
-              <span className={`${ui.circle} ${ui.tPrimary}`} aria-hidden="true">
-                {getInitials(g.name)}
-              </span>
-              <div className={ui.rowText}>
-                <strong>
-                  {g.name} · {g.patient}
-                </strong>
-                <span>Permisos: {g.permissions}</span>
-              </div>
-              {g.id === activeId ? (
-                <span className={`${ui.pill} ${ui.pillGreen}`}>Activo</span>
-              ) : (
-                <button
-                  className={`${ui.btn} ${ui.btnOutline}`}
-                  aria-label={`Seleccionar ${g.name}`}
-                  onClick={() => setActiveId(g.id)}
-                >
-                  Seleccionar
-                </button>
-              )}
-            </div>
-          ))}
-        </div>
-      </section>
+      <MyGroupsCard/>
     </AppLayout>
   );
 }

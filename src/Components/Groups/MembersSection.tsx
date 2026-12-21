@@ -1,21 +1,27 @@
 import { useId, useState } from "react";
 import { Shield, ShieldOff, UserMinus, Users } from "lucide-react";
-import type { Role } from "../../Auth/token";
 import { deleteJson, patchJson } from "../../Auth/Request";
-import { useApi } from "../../Hooks/UseApi";
+import { useApi } from "../../Hooks/useApi";
 import type { Member } from "../../Utils/GroupTypes";
-import { ROLE_LABEL, ROLE_OPTIONS } from "../../Utils/GroupLabels";
+import { ROLE_LABEL } from "../../Utils/GroupLabels";
 import { getInitials } from "../../Utils/Initials";
-import ui from "./Group.module.css";
+import ui from "../../Pages/Group.module.css";
 
 type Props = {
   groupId: string;
   myId: string;
   isAdmin: boolean; // si quien mira administra el grupo
+  creatorId?: string; // quien creó el grupo: nadie más lo puede quitar
   onSelfChanged: () => void; // cuando el admin se cambia a sí mismo, se recarga la página
 };
 
-export default function MembersSection({ groupId, myId, isAdmin, onSelfChanged }: Props) {
+export default function MembersSection({
+  groupId,
+  myId,
+  isAdmin,
+  creatorId,
+  onSelfChanged,
+}: Props) {
   const titleId = useId();
   const { data: members, loading, error, reload } = useApi<Member[]>(
     `/groups/${groupId}/members`,
@@ -41,13 +47,6 @@ export default function MembersSection({ groupId, myId, isAdmin, onSelfChanged }
       setBusyId(null);
     }
   };
-
-  const changeRole = (member: Member, role: Role) =>
-    run(
-      member,
-      () => patchJson(`/groups/${groupId}/members/${member.userId}`, { role }),
-      `${member.name} ahora tiene el rol ${ROLE_LABEL[role]}.`,
-    );
 
   const toggleAdmin = (member: Member) =>
     run(
@@ -100,6 +99,7 @@ export default function MembersSection({ groupId, myId, isAdmin, onSelfChanged }
         <ul className={ui.list}>
           {members.map((m) => {
             const isMe = m.userId === myId;
+            const isCreator = m.userId === creatorId;
             const busy = busyId === m.userId;
             const fullName = `${m.name} ${m.lastname}`;
 
@@ -120,43 +120,32 @@ export default function MembersSection({ groupId, myId, isAdmin, onSelfChanged }
                     <span>
                       {ROLE_LABEL[m.role]}
                       {m.isAdmin && " · Administrador/a"}
+                      {isCreator && " · Creó el grupo"}
                     </span>
                   </div>
                 </div>
 
                 {isAdmin && (
                   <div className={ui.actions}>
-                    <div className={ui.selectInline}>
-                      <label htmlFor={`role-${m.userId}`}>Rol</label>
-                      <select
-                        id={`role-${m.userId}`}
-                        value={m.role}
+                    {/* Al creador solo él mismo puede quitarse el admin */}
+                    {(isMe || !isCreator || !m.isAdmin) && (
+                      <button
+                        type="button"
+                        className={`${ui.btn} ${ui.btnOutline}`}
                         disabled={busy}
-                        onChange={(e) => changeRole(m, e.target.value as Role)}
+                        onClick={() => toggleAdmin(m)}
                       >
-                        {ROLE_OPTIONS.map((o) => (
-                          <option key={o.value} value={o.value}>
-                            {o.label}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
+                        {m.isAdmin ? (
+                          <ShieldOff size={20} aria-hidden="true" />
+                        ) : (
+                          <Shield size={20} aria-hidden="true" />
+                        )}
+                        {m.isAdmin ? "Quitar administrador" : "Hacer administrador"}
+                      </button>
+                    )}
 
-                    <button
-                      type="button"
-                      className={`${ui.btn} ${ui.btnOutline}`}
-                      disabled={busy}
-                      onClick={() => toggleAdmin(m)}
-                    >
-                      {m.isAdmin ? (
-                        <ShieldOff size={20} aria-hidden="true" />
-                      ) : (
-                        <Shield size={20} aria-hidden="true" />
-                      )}
-                      {m.isAdmin ? "Quitar administrador" : "Hacer administrador"}
-                    </button>
-
-                    {confirmId !== m.userId && (
+                    {/* Al creador solo lo saca él mismo, con "Salir del grupo" */}
+                    {confirmId !== m.userId && (isMe || !isCreator) && (
                       <button
                         type="button"
                         className={`${ui.btn} ${ui.btnDangerOutline}`}
