@@ -1,0 +1,245 @@
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { Pencil, Trash2 } from "lucide-react";
+import AppLayout from "../../Components/AppLayout/AppLayout";
+import { getTokenPayload } from "../../Auth/token";
+import { deleteJson, patchJson, postJson } from "../../Auth/Request";
+import { useApi } from "../../Hooks/useApi";
+import type { MyGroup } from "../../Utils/GroupTypes";
+import { pickActiveGroup } from "../../Utils/ActiveGroup";
+import { getNav, getNavLabel } from "../../Utils/Navigation";
+import ui from "../Group.module.css";
+
+type Treatment = {
+    _id: string;
+    name: string;
+    dose: string;
+    instructions: string;
+    startDate: string;
+    endDate?: string;
+};
+
+type Person = { userId: string; name: string; lastname: string };
+
+type TreatmentForm = {
+    name: string;
+    dose: string;
+    instructions: string;
+    startDate: string;
+    endDate: string;
+};
+
+const EMPTY_FORM: TreatmentForm = {
+    name: "",
+    dose: "",
+    instructions: "",
+    startDate: "",
+    endDate: "",
+};
+
+const FIELDS = [
+    { name: "name", label: "Medicamento", type: "text", required: "Escribí el nombre" },
+    { name: "dose", label: "Dosis indicada", type: "text", required: "Escribí la dosis" },
+    { name: "instructions", label: "Instrucciones", type: "text", required: "Escribí las instrucciones" },
+    { name: "startDate", label: "Fecha de inicio", type: "date", required: "Elegí la fecha de inicio" },
+    { name: "endDate", label: "Fecha de fin (opcional)", type: "date", required: false },
+] as const;
+
+const formatDate = (value: string) =>
+    new Date(value).toLocaleDateString("es-AR", { timeZone: "UTC" });
+
+function Treatments({ groupId, personId }: { groupId: string; personId: string }) {
+    const path = `/groups/${groupId}/people/${personId}/treatments`;
+    const { data, loading, error, reload } = useApi<Treatment[]>(path);
+    const [serverError, setServerError] = useState<string | null>(null);
+    const [saved, setSaved] = useState(false);
+    const [deleteError, setDeleteError] = useState<string | null>(null);
+    const [editing, setEditing] = useState<Treatment | null>(null);
+    const {
+        register,
+        handleSubmit,
+        reset,
+        formState: { errors, isSubmitting },
+    } = useForm<TreatmentForm>({ defaultValues: EMPTY_FORM });
+
+    const startEdit = (treatment: Treatment) => {
+        setEditing(treatment);
+        setServerError(null);
+        setSaved(false);
+        reset({
+            name: treatment.name,
+            dose: treatment.dose,
+            instructions: treatment.instructions,
+            startDate: treatment.startDate.slice(0, 10),
+            endDate: treatment.endDate?.slice(0, 10) ?? "",
+        });
+        document.getElementById("new-title")?.scrollIntoView({ behavior: "smooth" });
+    };
+
+    const stopEdit = () => {
+        setEditing(null);
+        setServerError(null);
+        reset(EMPTY_FORM);
+    };
+
+    const onSubmit = async (form: TreatmentForm) => {
+        setServerError(null);
+        setSaved(false);
+        try {
+            const body = { ...form, endDate: form.endDate || undefined };
+            if (editing) await patchJson(`${path}/${editing._id}`, body);
+            else await postJson(path, body);
+            stopEdit();
+            setSaved(true);
+            reload();
+        } catch (err) {
+            setServerError(err instanceof Error ? err.message : "No se pudo guardar");
+        }
+    };
+
+    const handleDelete = async (treatment: Treatment) => {
+        if (!window.confirm(`¿Eliminar "${treatment.name}"?`)) return;
+        setDeleteError(null);
+        setSaved(false);
+        try {
+            await deleteJson(`${path}/${treatment._id}`);
+            if (editing?._id === treatment._id) stopEdit();
+            reload();
+        } catch (err) {
+            setDeleteError(err instanceof Error ? err.message : "No se pudo eliminar");
+        }
+    };
+
+    return (
+        <>
+            <section className={ui.card} aria-labelledby="new-title">
+                <h2 id="new-title" className={ui.cardTitle}>
+                    {editing ? "Editar tratamiento" : "Registrar un tratamiento"}
+                </h2>
+                <p className={ui.success}>Cargá lo que indicó tu médico.</p>
+
+                <form className={ui.form} onSubmit={handleSubmit(onSubmit)} noValidate>
+                    {FIELDS.map((field) => (
+                        <div key={field.name} className={ui.field}>
+                            <label htmlFor={field.name}>{field.label}</label>
+                            <input
+                                id={field.name}
+                                type={field.type}
+                                aria-invalid={errors[field.name] ? "true" : "false"}
+                                {...register(field.name, { required: field.required })}
+                            />
+                            {errors[field.name] && (
+                                <p className={ui.fieldError} role="alert">{errors[field.name]?.message}</p>
+                            )}
+                        </div>
+                    ))}
+
+                    {serverError && <p className={ui.formError} role="alert">{serverError}</p>}
+                    {saved && <p className={ui.success} role="status">Tratamiento guardado.</p>}
+
+                    <button type="submit" className={`${ui.btn} ${ui.btnPrimary}`} disabled={isSubmitting}>
+                        {isSubmitting ? "Guardando..." : editing ? "Guardar cambios" : "Guardar tratamiento"}
+                    </button>
+                    {editing && (
+                        <button type="button" className={`${ui.btn} ${ui.btnOutline}`} onClick={stopEdit}>
+                            Cancelar
+                        </button>
+                    )}
+                </form>
+            </section>
+
+            <section className={ui.card} aria-labelledby="list-title">
+                <h2 id="list-title" className={ui.cardTitle}>Tratamientos cargados</h2>
+                {loading && <p className={ui.muted}>Cargando...</p>}
+                {error && <p className={ui.formError} role="alert">{error}</p>}
+                {deleteError && <p className={ui.formError} role="alert">{deleteError}</p>}
+                {data?.length === 0 && <p className={ui.muted}>Todavía no hay tratamientos.</p>}
+                <ul className={ui.list}>
+                    {data?.map((t) => (
+                        <li key={t._id} className={ui.item}>
+                            <div className={ui.row}>
+                                <div className={ui.rowText}>
+                                    <strong>{t.name} · {t.dose}</strong>
+                                    <span>{t.instructions}</span>
+                                    <span>
+                                        Desde el {formatDate(t.startDate)}
+                                        {t.endDate && ` hasta el ${formatDate(t.endDate)}`}
+                                    </span>
+                                </div>
+                                <button
+                                    type="button"
+                                    className={`${ui.btn} ${ui.btnOutline}`}
+                                    onClick={() => startEdit(t)}
+                                    aria-label={`Editar ${t.name}`}
+                                >
+                                    <Pencil size={20} aria-hidden="true" /> Editar
+                                </button>
+                                <button
+                                    type="button"
+                                    className={`${ui.btn} ${ui.btnDangerOutline}`}
+                                    onClick={() => handleDelete(t)}
+                                    aria-label={`Eliminar ${t.name}`}
+                                >
+                                    <Trash2 size={20} aria-hidden="true" /> Eliminar
+                                </button>
+                            </div>
+                        </li>
+                    ))}
+                </ul>
+            </section>
+        </>
+    );
+}
+function CaregiverTreatments({ groupId }: { groupId: string }) {
+    const { data: people, loading, error } = useApi<Person[]>(`/groups/${groupId}/people`);
+    const [selected, setSelected] = useState("");
+    const personId = selected || people?.[0]?.userId;
+
+    if (loading) return <p className={ui.muted}>Cargando...</p>;
+    if (error) return <p className={ui.formError} role="alert">{error}</p>;
+    if (!personId) return <p className={ui.muted}>No hay adultos mayores en este grupo.</p>;
+
+    return (
+        <>
+            <div className={ui.field}>
+                <label htmlFor="person">Persona</label>
+                <select id="person" value={personId} onChange={(e) => setSelected(e.target.value)}>
+                    {people?.map((p) => (
+                        <option key={p.userId} value={p.userId}>{p.name} {p.lastname}</option>
+                    ))}
+                </select>
+            </div>
+            <Treatments key={personId} groupId={groupId} personId={personId} />
+        </>
+    );
+}
+
+export default function Medication() {
+    const user = getTokenPayload();
+    const { data: groups, loading, error } = useApi<MyGroup[]>("/groups");
+    const active = groups ? pickActiveGroup(groups) : null;
+
+    return (
+        <AppLayout nav={getNav(user?.role)} navLabel={getNavLabel(user?.role)}>
+            <header className={ui.pageHeader}>
+                <div className={ui.titleRow}>
+                    <h1>Medicación</h1>
+                </div>
+                {active && <p className={ui.lead}>Grupo: {active.name}</p>}
+            </header>
+
+            {loading && <p className={ui.muted}>Cargando...</p>}
+            {error && <p className={ui.formError} role="alert">{error}</p>}
+            {groups && !active && (
+                <p className={ui.muted}>Primero tenés que sumarte a un grupo.</p>
+            )}
+
+            {active && user && user.role === "OLDER-ADULT" && (
+                <Treatments key={active._id} groupId={active._id} personId={user.id} />
+            )}
+            {active && user?.role === "CAREGIVER" && (
+                <CaregiverTreatments key={active._id} groupId={active._id} />
+            )}
+        </AppLayout>
+    );
+}

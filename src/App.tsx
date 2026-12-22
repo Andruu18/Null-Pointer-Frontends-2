@@ -10,6 +10,7 @@ import Register from "./Pages/Register/Register";
 import RoleRoute from "./Auth/RoleRoute";
 import Scam from "./Pages/Scam/Scam";
 import GroupHistory from "./Pages/GroupHistory/GroupHistory";
+import Medication from "./Pages/Medication/Medication";
 
 export default function App() {
   return (
@@ -27,6 +28,9 @@ export default function App() {
           <Route path="/invitacion" element={<JoinGroup />} />
           <Route element={<RoleRoute roles={["OLDER-ADULT"]} />}>
             <Route path="/estafa" element={<Scam />} />
+          </Route>
+          <Route element={<RoleRoute roles={["OLDER-ADULT", "CAREGIVER"]} />}>
+            <Route path="/medicacion" element={<Medication />} />
           </Route>
         </Route>
 
