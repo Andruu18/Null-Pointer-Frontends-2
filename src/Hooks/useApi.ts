@@ -6,7 +6,7 @@ import { getTokenPayload } from "../Auth/token";
 export const DASHBOARD_REFRESH = 60_000;
 
 // Misma forma que antes ({ data, error, loading, reload }), pero ahora
-// TanStack Query se encarga del caché y del refresco automático
+// TanStack Query se encarga de los pedidos y del refresco automático
 export function useApi<T>(path: string, options: { refreshEvery?: number } = {}) {
   // El id del usuario va en la clave: si en el dispositivo entra otra persona,
   // no ve los datos que quedaron en caché de la anterior
@@ -19,7 +19,8 @@ export function useApi<T>(path: string, options: { refreshEvery?: number } = {})
   });
 
   return {
-    data: query.data ?? null,
+    // Si el pedido falla (por ejemplo, le quitaron el permiso) no se muestran datos viejos
+    data: query.error ? null : (query.data ?? null),
     error: query.error ? query.error.message : null,
     loading: query.isPending,
     reload: () => {
