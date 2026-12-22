@@ -3,9 +3,11 @@ import { NavLink } from "react-router";
 import {
   CalendarDays,
   Check,
+
   Phone,
   Pill,
   ShieldAlert,
+
   Sun,
   Users,
 } from "lucide-react";
@@ -14,27 +16,22 @@ import { getTokenPayload } from "../../Auth/token";
 import { getNav, getNavLabel } from "../../Utils/Navigation";
 import ui from "../Dashboard.module.css";
 import MyGroupsCard from "../../Components/Groups/MyGroupCard";
-import { useApi } from "../../Hooks/useApi";
+import { DASHBOARD_REFRESH, useApi } from "../../Hooks/useApi";
+import type { AgendaItem } from "../../Utils/AgendaTypes";
 
 // TEMPORAL: datos de ejemplo hasta que existan los módulos reales
 const MEDICATION = { name: "Remedio de la presión", detail: "08:00 · 1 comprimido" };
 
-type Occurrence = {
-  activityId: string;
-  originalDate: string;
-  title: string;
-  place?: string;
-  date: string;
-};
-
-const formatDetail = (item: Occurrence) => {
+// "11:00 · Centro de jubilados", o solo la hora si no tiene lugar
+const formatDetail = (item: AgendaItem) => {
   const time = new Date(item.date).toLocaleTimeString("es-AR", {
     hour: "2-digit",
     minute: "2-digit",
-    timeZone: "America/Argentina/Buenos_Aires",
+    hour12: false,
   });
   return item.place ? `${time} · ${item.place}` : time;
 };
+
 
 const getGreeting = () => {
   const hour = new Date().getHours();
@@ -45,9 +42,10 @@ const getGreeting = () => {
 
 export default function PacientHome() {
   const user = getTokenPayload();
-  const today = useApi<Occurrence[]>("/agenda/day");
   const [takenAt, setTakenAt] = useState<string | null>(null);
   const taken = takenAt !== null;
+  // Agenda real del día; se refresca sola como el resto del dashboard
+  const today = useApi<AgendaItem[]>("/agenda/day", { refreshEvery: DASHBOARD_REFRESH });
 
   // Se puede deshacer por si se toca sin querer
   const handleToggleTaken = () => {
@@ -112,31 +110,40 @@ export default function PacientHome() {
           <h2 id="today-title" className={ui.cardTitle}>
             <CalendarDays size={26} aria-hidden="true" /> Lo que viene hoy
           </h2>
-          {today.loading && <p>Cargando tus actividades...</p>}
+
+          {today.loading && !today.data && <p className={ui.lead}>Cargando tu agenda...</p>}
           {today.error && (
-            <p role="alert">
-              No pudimos cargar tus actividades.{" "}
-              <button className={`${ui.btn} ${ui.btnOutline}`} onClick={today.reload}>
+            <p role="alert" className={ui.lead}>
+              {today.error}{" "}
+              <button
+                type="button"
+                className={`${ui.btn} ${ui.btnOutline}`}
+                onClick={today.reload}
+              >
                 Reintentar
               </button>
             </p>
           )}
-          {!today.loading && !today.error && today.data?.length === 0 && (
-            <p>Hoy no tenés actividades.</p>
+          {today.data && today.data.length === 0 && (
+            <p className={ui.lead}>No tenés actividades para hoy.</p>
           )}
-          <ul className={ui.list}>
-            {today.data?.map((item) => (
-              <li key={`${item.activityId}-${item.originalDate}`} className={ui.row}>
-                <span className={`${ui.circle} ${ui.tSoft}`} aria-hidden="true">
-                  <CalendarDays size={22} />
-                </span>
-                <div className={ui.rowText}>
-                  <strong>{item.title}</strong>
-                  <span>{formatDetail(item)}</span>
-                </div>
-              </li>
-            ))}
-          </ul>
+
+          {today.data && today.data.length > 0 && (
+            <ul className={ui.list}>
+              {/* Una actividad repetida tiene el mismo id cada día: se suma la fecha original */}
+              {today.data.map((item) => (
+                <li key={`${item.activityId}-${item.originalDate}`} className={ui.row}>
+                  <span className={`${ui.circle} ${ui.tSoft}`} aria-hidden="true">
+                    <CalendarDays size={22} />
+                  </span>
+                  <div className={ui.rowText}>
+                    <strong>{item.title}</strong>
+                    <span>{formatDetail(item)}</span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       </div>
 
@@ -171,7 +178,9 @@ export default function PacientHome() {
         </section>
       </section>
 
-      <MyGroupsCard />
+    
+
+        <MyGroupsCard/>
     </AppLayout>
   );
 }

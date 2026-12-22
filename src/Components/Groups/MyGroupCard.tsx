@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { HeartHandshake, SlidersHorizontal, Ticket, Users } from "lucide-react";
 import { getTokenPayload } from "../../Auth/token";
-import { useApi } from "../../Hooks/useApi";
+import { DASHBOARD_REFRESH, useApi } from "../../Hooks/useApi";
 import type { MyGroup } from "../../Utils/GroupTypes";
 import { getActiveGroup, setActiveGroup } from "../../Utils/ActiveGroup";
 import { ROLE_LABEL } from "../../Utils/GroupLabels";
@@ -14,7 +14,9 @@ import ui from "../../Pages/Dashboard.module.css";
 export default function MyGroupsCard() {
   const user = getTokenPayload();
   const isPatient = user?.role === "OLDER-ADULT";
-  const { data: groups, loading, error, reload } = useApi<MyGroup[]>("/groups");
+  const { data: groups, loading, error, reload } = useApi<MyGroup[]>("/groups", {
+    refreshEvery: DASHBOARD_REFRESH,
+  });
   const [activeId, setActiveId] = useState<string | null>(() => getActiveGroup()?.id ?? null);
 
 

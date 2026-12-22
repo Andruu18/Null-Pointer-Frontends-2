@@ -1,40 +1,29 @@
-import { useCallback, useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { getJson } from "../Auth/Request";
+import { getTokenPayload } from "../Auth/token";
 
-type State<T> = { data: T | null; error: string | null; loading: boolean };
+// Las tarjetas del dashboard piden refreshEvery para actualizarse solas
+export const DASHBOARD_REFRESH = 60_000;
 
+// Misma forma que antes ({ data, error, loading, reload }), pero ahora
+// TanStack Query se encarga del caché y del refresco automático
+export function useApi<T>(path: string, options: { refreshEvery?: number } = {}) {
+  // El id del usuario va en la clave: si en el dispositivo entra otra persona,
+  // no ve los datos que quedaron en caché de la anterior
+  const userId = getTokenPayload()?.id ?? "anon";
 
-export function useApi<T>(path: string) {
-  const [state, setState] = useState<State<T>>({ data: null, error: null, loading: true });
-  const [version, setVersion] = useState(0);
+  const query = useQuery({
+    queryKey: ["api", userId, path],
+    queryFn: () => getJson<T>(path),
+    refetchInterval: options.refreshEvery ?? false,
+  });
 
-  useEffect(() => {
-    let cancelled = false;
-
-    getJson<T>(path)
-      .then((data) => {
-        if (!cancelled) setState({ data, error: null, loading: false });
-      })
-      .catch((error: unknown) => {
-        if (!cancelled) {
-          setState((prev) => ({
-            data: prev.data,
-            error: error instanceof Error ? error.message : "No se pudo conectar con el servidor",
-            loading: false,
-          }));
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [path, version]);
-
-
-  const reload = useCallback(() => {
-    setState((prev) => ({ ...prev, loading: true }));
-    setVersion((v) => v + 1);
-  }, []);
-
-  return { ...state, reload };
+  return {
+    data: query.data ?? null,
+    error: query.error ? query.error.message : null,
+    loading: query.isPending,
+    reload: () => {
+      void query.refetch();
+    },
+  };
 }
