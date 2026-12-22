@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Pencil, Trash2 } from "lucide-react";
 import AppLayout from "../../Components/AppLayout/AppLayout";
@@ -44,9 +44,43 @@ const FIELDS = [
     { name: "startDate", label: "Fecha de inicio", type: "date", required: "Elegí la fecha de inicio" },
     { name: "endDate", label: "Fecha de fin (opcional)", type: "date", required: false },
 ] as const;
-
 const formatDate = (value: string) =>
     new Date(value).toLocaleDateString("es-AR", { timeZone: "UTC" });
+
+type ConfirmProps = { name: string; onConfirm: () => void; onCancel: () => void };
+function ConfirmDelete({ name, onConfirm, onCancel }: ConfirmProps) {
+    const ref = useRef<HTMLDialogElement>(null);
+
+    useEffect(() => {
+        const dialog = ref.current;
+        dialog?.showModal();
+        return () => dialog?.close();
+    }, []);
+
+    return (
+        <dialog
+            ref={ref}
+            className={ui.card}
+            style={{ margin: "auto", width: "min(26rem, 90vw)" }}
+            onCancel={(e) => {
+                e.preventDefault();
+                onCancel();
+            }}
+            aria-labelledby="delete-title"
+        >
+            <h2 id="delete-title" className={ui.cardTitle}>Eliminar tratamiento</h2>
+            <p className={ui.cardText}>¿Eliminar "{name}"? No se puede deshacer.</p>
+            <div className={ui.actions}>
+                <button type="button" className={`${ui.btn} ${ui.btnOutline}`} onClick={onCancel} autoFocus>
+                    No, conservar
+                </button>
+                <button type="button" className={`${ui.btn} ${ui.btnDanger}`} onClick={onConfirm}>
+                    Sí, eliminar
+                </button>
+            </div>
+        </dialog>
+    );
+}
 
 function Treatments({ groupId, personId }: { groupId: string; personId: string }) {
     const path = `/groups/${groupId}/people/${personId}/treatments`;
@@ -55,6 +89,7 @@ function Treatments({ groupId, personId }: { groupId: string; personId: string }
     const [saved, setSaved] = useState(false);
     const [deleteError, setDeleteError] = useState<string | null>(null);
     const [editing, setEditing] = useState<Treatment | null>(null);
+    const [toDelete, setToDelete] = useState<Treatment | null>(null);
     const {
         register,
         handleSubmit,
@@ -98,7 +133,7 @@ function Treatments({ groupId, personId }: { groupId: string; personId: string }
     };
 
     const handleDelete = async (treatment: Treatment) => {
-        if (!window.confirm(`¿Eliminar "${treatment.name}"?`)) return;
+        setToDelete(null);
         setDeleteError(null);
         setSaved(false);
         try {
@@ -177,7 +212,7 @@ function Treatments({ groupId, personId }: { groupId: string; personId: string }
                                 <button
                                     type="button"
                                     className={`${ui.btn} ${ui.btnDangerOutline}`}
-                                    onClick={() => handleDelete(t)}
+                                    onClick={() => setToDelete(t)}
                                     aria-label={`Eliminar ${t.name}`}
                                 >
                                     <Trash2 size={20} aria-hidden="true" /> Eliminar
@@ -187,9 +222,18 @@ function Treatments({ groupId, personId }: { groupId: string; personId: string }
                     ))}
                 </ul>
             </section>
+
+            {toDelete && (
+                <ConfirmDelete
+                    name={toDelete.name}
+                    onConfirm={() => handleDelete(toDelete)}
+                    onCancel={() => setToDelete(null)}
+                />
+            )}
         </>
     );
 }
+
 function CaregiverTreatments({ groupId }: { groupId: string }) {
     const { data: people, loading, error } = useApi<Person[]>(`/groups/${groupId}/people`);
     const [selected, setSelected] = useState("");
