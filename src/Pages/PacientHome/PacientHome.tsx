@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { NavLink } from "react-router";
 import {
-  Brain,
   CalendarDays,
   Check,
 
@@ -17,13 +16,21 @@ import { getTokenPayload } from "../../Auth/token";
 import { getNav, getNavLabel } from "../../Utils/Navigation";
 import ui from "../Dashboard.module.css";
 import MyGroupsCard from "../../Components/Groups/MyGroupCard";
+import { DASHBOARD_REFRESH, useApi } from "../../Hooks/useApi";
+import type { AgendaItem } from "../../Utils/AgendaTypes";
 
 // TEMPORAL: datos de ejemplo hasta que existan los módulos reales
 const MEDICATION = { name: "Remedio de la presión", detail: "08:00 · 1 comprimido" };
-const UPCOMING = [
-  { id: 1, icon: Brain, title: "Taller de memoria", detail: "11:00 · Centro de jubilados" },
-  { id: 2, icon: Phone, title: "Llamar a Lucía", detail: "17:00 · Tu hija" },
-];
+
+// "11:00 · Centro de jubilados", o solo la hora si no tiene lugar
+const formatDetail = (item: AgendaItem) => {
+  const time = new Date(item.date).toLocaleTimeString("es-AR", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
+  return item.place ? `${time} · ${item.place}` : time;
+};
 
 
 const getGreeting = () => {
@@ -37,6 +44,8 @@ export default function PacientHome() {
   const user = getTokenPayload();
   const [takenAt, setTakenAt] = useState<string | null>(null);
   const taken = takenAt !== null;
+  // Agenda real del día; se refresca sola como el resto del dashboard
+  const today = useApi<AgendaItem[]>("/agenda/day", { refreshEvery: DASHBOARD_REFRESH });
 
   // Se puede deshacer por si se toca sin querer
   const handleToggleTaken = () => {
@@ -101,19 +110,40 @@ export default function PacientHome() {
           <h2 id="today-title" className={ui.cardTitle}>
             <CalendarDays size={26} aria-hidden="true" /> Lo que viene hoy
           </h2>
-          <ul className={ui.list}>
-            {UPCOMING.map(({ id, icon: Icon, title, detail }) => (
-              <li key={id} className={ui.row}>
-                <span className={`${ui.circle} ${ui.tSoft}`} aria-hidden="true">
-                  <Icon size={22} />
-                </span>
-                <div className={ui.rowText}>
-                  <strong>{title}</strong>
-                  <span>{detail}</span>
-                </div>
-              </li>
-            ))}
-          </ul>
+
+          {today.loading && !today.data && <p className={ui.lead}>Cargando tu agenda...</p>}
+          {today.error && (
+            <p role="alert" className={ui.lead}>
+              {today.error}{" "}
+              <button
+                type="button"
+                className={`${ui.btn} ${ui.btnOutline}`}
+                onClick={today.reload}
+              >
+                Reintentar
+              </button>
+            </p>
+          )}
+          {today.data && today.data.length === 0 && (
+            <p className={ui.lead}>No tenés actividades para hoy.</p>
+          )}
+
+          {today.data && today.data.length > 0 && (
+            <ul className={ui.list}>
+              {/* Una actividad repetida tiene el mismo id cada día: se suma la fecha original */}
+              {today.data.map((item) => (
+                <li key={`${item.activityId}-${item.originalDate}`} className={ui.row}>
+                  <span className={`${ui.circle} ${ui.tSoft}`} aria-hidden="true">
+                    <CalendarDays size={22} />
+                  </span>
+                  <div className={ui.rowText}>
+                    <strong>{item.title}</strong>
+                    <span>{formatDetail(item)}</span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       </div>
 
