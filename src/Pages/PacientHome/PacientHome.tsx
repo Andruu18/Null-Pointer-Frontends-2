@@ -1,14 +1,11 @@
 import { useState } from "react";
 import { NavLink } from "react-router";
 import {
-  Brain,
   CalendarDays,
   Check,
-
   Phone,
   Pill,
   ShieldAlert,
-
   Sun,
   Users,
 } from "lucide-react";
@@ -17,14 +14,27 @@ import { getTokenPayload } from "../../Auth/token";
 import { getNav, getNavLabel } from "../../Utils/Navigation";
 import ui from "../Dashboard.module.css";
 import MyGroupsCard from "../../Components/Groups/MyGroupCard";
+import { useApi } from "../../Hooks/useApi";
 
 // TEMPORAL: datos de ejemplo hasta que existan los módulos reales
 const MEDICATION = { name: "Remedio de la presión", detail: "08:00 · 1 comprimido" };
-const UPCOMING = [
-  { id: 1, icon: Brain, title: "Taller de memoria", detail: "11:00 · Centro de jubilados" },
-  { id: 2, icon: Phone, title: "Llamar a Lucía", detail: "17:00 · Tu hija" },
-];
 
+type Occurrence = {
+  activityId: string;
+  originalDate: string;
+  title: string;
+  place?: string;
+  date: string;
+};
+
+const formatDetail = (item: Occurrence) => {
+  const time = new Date(item.date).toLocaleTimeString("es-AR", {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "America/Argentina/Buenos_Aires",
+  });
+  return item.place ? `${time} · ${item.place}` : time;
+};
 
 const getGreeting = () => {
   const hour = new Date().getHours();
@@ -35,6 +45,7 @@ const getGreeting = () => {
 
 export default function PacientHome() {
   const user = getTokenPayload();
+  const today = useApi<Occurrence[]>("/agenda/day");
   const [takenAt, setTakenAt] = useState<string | null>(null);
   const taken = takenAt !== null;
 
@@ -101,15 +112,27 @@ export default function PacientHome() {
           <h2 id="today-title" className={ui.cardTitle}>
             <CalendarDays size={26} aria-hidden="true" /> Lo que viene hoy
           </h2>
+          {today.loading && <p>Cargando tus actividades...</p>}
+          {today.error && (
+            <p role="alert">
+              No pudimos cargar tus actividades.{" "}
+              <button className={`${ui.btn} ${ui.btnOutline}`} onClick={today.reload}>
+                Reintentar
+              </button>
+            </p>
+          )}
+          {!today.loading && !today.error && today.data?.length === 0 && (
+            <p>Hoy no tenés actividades.</p>
+          )}
           <ul className={ui.list}>
-            {UPCOMING.map(({ id, icon: Icon, title, detail }) => (
-              <li key={id} className={ui.row}>
+            {today.data?.map((item) => (
+              <li key={`${item.activityId}-${item.originalDate}`} className={ui.row}>
                 <span className={`${ui.circle} ${ui.tSoft}`} aria-hidden="true">
-                  <Icon size={22} />
+                  <CalendarDays size={22} />
                 </span>
                 <div className={ui.rowText}>
-                  <strong>{title}</strong>
-                  <span>{detail}</span>
+                  <strong>{item.title}</strong>
+                  <span>{formatDetail(item)}</span>
                 </div>
               </li>
             ))}
@@ -148,9 +171,7 @@ export default function PacientHome() {
         </section>
       </section>
 
-    
-
-        <MyGroupsCard/>
+      <MyGroupsCard />
     </AppLayout>
   );
 }
