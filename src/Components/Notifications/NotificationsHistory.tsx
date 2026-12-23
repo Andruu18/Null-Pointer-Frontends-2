@@ -2,14 +2,16 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router";
 import { CheckCheck, History } from "lucide-react";
 import { patchJson } from "../../Auth/Request";
-import { useApi } from "../../Hooks/useApi";
+import { DASHBOARD_REFRESH, useApi } from "../../Hooks/useApi";
 import NotificationList, { type NotificationsData } from "./NotificationList";
 import ui from "../../Pages/Group.module.css";
 
 export default function NotificationsHistory() {
   const { hash, key } = useLocation();
   const sectionRef = useRef<HTMLElement>(null);
-  const { data, loading, error, reload } = useApi<NotificationsData>("/notifications");
+  const { data, loading, error, reload } = useApi<NotificationsData>("/notifications", {
+    refreshEvery: DASHBOARD_REFRESH,
+  });
   const [busy, setBusy] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
@@ -37,7 +39,7 @@ export default function NotificationsHistory() {
       ref={sectionRef}
       id="avisos"
       className={ui.card}
-      style={{ scrollMarginTop: "6rem" }} 
+      style={{ scrollMarginTop: "6rem" }}
       aria-labelledby="avisos-title"
     >
       <div className={ui.cardHeader}>
