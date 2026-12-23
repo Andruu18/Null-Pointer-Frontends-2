@@ -6,11 +6,12 @@ import PersonMedication from "./PersonMedication";
 import ui from "../../Pages/Dashboard.module.css";
 
 type Props = {
+  title: string;
   group: MyGroup;
 };
 
 // Adultos mayores del grupo activo
-export default function PeopleInCare({ group }: Props) {
+export default function PeopleInCare({ title, group }: Props) {
   const { data: people, loading, error, reload } = useApi<Person[]>(
     `/groups/${group._id}/people`,
     { refreshEvery: DASHBOARD_REFRESH },
@@ -20,7 +21,7 @@ export default function PeopleInCare({ group }: Props) {
     <section className={`${ui.card} ${ui.cardCol}`} aria-labelledby="people-title">
       <div className={ui.cardHeader}>
         <h2 id="people-title" className={ui.cardTitle}>
-          <HeartHandshake size={26} aria-hidden="true" /> Personas a tu cargo
+          <HeartHandshake size={26} aria-hidden="true" /> {title}
         </h2>
         <span className={`${ui.pill} ${ui.pillSoft}`}>{group.name}</span>
       </div>
