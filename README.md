@@ -3,6 +3,8 @@
 Aplicación web para acompañar a personas mayores junto a su familia y sus
 cuidadores. Cada persona mayor decide quién puede ver su información.
 
+La API está en [Null-Pointer-Backend-2](https://github.com/Andruu18/Null-Pointer-Backend-2).
+
 ## Tecnologías
 
 - React, TypeScript y Vite
@@ -13,11 +15,13 @@ cuidadores. Cada persona mayor decide quién puede ver su información.
 
 ## Instalación
 
-Se necesita Node.js, pnpm y el backend de Cerca funcionando.
+Se necesita Node.js 22.22 o superior, pnpm y el backend de Cerca funcionando.
 
-1. Instalar las dependencias:
+1. Clonar el repositorio e instalar las dependencias:
 
    ```bash
+   git clone https://github.com/Andruu18/Null-Pointer-Frontends-2.git
+   cd Null-Pointer-Frontends-2
    pnpm install
    ```
 
@@ -52,7 +56,16 @@ acá no van claves ni contraseñas.
 | `pnpm dev` | Levanta la aplicación y la actualiza con cada cambio |
 | `pnpm build` | Revisa los tipos y genera la versión de producción en `dist` |
 | `pnpm preview` | Muestra la versión de producción en la computadora |
-| `pnpm lint` | Busca errores de estilo y malas prácticas |
+| `pnpm lint` | Busca errores y malas prácticas en el código |
+
+## Publicación en Vercel
+
+`vercel.json` hace que todas las rutas carguen la aplicación, así se puede recargar
+cualquier pantalla.
+
+1. Importar el repositorio en Vercel.
+2. Cargar `VITE_API_URL` con la URL del backend publicado.
+3. En el backend, poner la URL del frontend en `FRONTEND_URL`.
 
 ## Pantallas
 
