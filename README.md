@@ -32,6 +32,8 @@ Se necesita Node.js 22.22 o superior, pnpm y el backend de Cerca funcionando.
    cp .env.example .env
    ```
 
+   Completar `VITE_API_URL` con la URL del backend. En desarrollo, `http://localhost:3001`.
+
 3. Levantar la aplicación en modo desarrollo:
 
    ```bash
