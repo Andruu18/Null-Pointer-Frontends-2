@@ -25,12 +25,12 @@ function CurrentTreatments({ groupId, personId }: { groupId: string; personId: s
     { refreshEvery: DASHBOARD_REFRESH },
   );
 
-  if (loading) return <p className={ui.lead}>Cargando tu medicación...</p>;
+  if (loading) return <p className={ui.lead}>Cargando tus tratamientos...</p>;
   if (error) return <LoadError message={error} onRetry={reload} />;
 
   const current = getCurrentTreatments(data ?? []);
   if (current.length === 0) {
-    return <p className={ui.lead}>No tenés medicación indicada para hoy.</p>;
+    return <p className={ui.lead}>No tenés tratamientos vigentes.</p>;
   }
 
   return (
@@ -61,18 +61,15 @@ export default function MyMedicationCard() {
   const active = groups ? pickActiveGroup(groups) : null;
 
   return (
-    <section
-      className={`${ui.card} ${ui.cardCream} ${ui.cardCol} ${ui.span7}`}
-      aria-labelledby="meds-title"
-    >
-      <h2 id="meds-title" className={ui.cardTitle}>
-        <Pill size={26} aria-hidden="true" /> Tus medicamentos
+    <section className={`${ui.card} ${ui.cardCol}`} aria-labelledby="treatments-title">
+      <h2 id="treatments-title" className={ui.cardTitle}>
+        <Pill size={26} aria-hidden="true" /> Mis tratamientos
       </h2>
 
-      {loading && <p className={ui.lead}>Cargando tu medicación...</p>}
+      {loading && <p className={ui.lead}>Cargando tus tratamientos...</p>}
       {error && <LoadError message={error} onRetry={reload} />}
       {groups && !active && (
-        <p className={ui.lead}>Sumate a un grupo para registrar tu medicación.</p>
+        <p className={ui.lead}>Sumate a un grupo para registrar tus tratamientos.</p>
       )}
       {active && user && (
         <CurrentTreatments groupId={active._id} personId={user.id} />
@@ -80,7 +77,7 @@ export default function MyMedicationCard() {
 
       {active && (
         <Link to="/medicacion" className={`${ui.btn} ${ui.btnPrimary} ${ui.btnBlock}`}>
-          Ver mi medicación
+          Ver mis tratamientos
         </Link>
       )}
     </section>
