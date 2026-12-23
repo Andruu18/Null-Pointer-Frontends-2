@@ -90,14 +90,14 @@ function ConfirmDelete({ name, onConfirm, onCancel }: ConfirmProps) {
             }}
             aria-labelledby="delete-title"
         >
-            <h2 id="delete-title" className={ui.cardTitle}>Eliminar tratamiento</h2>
-            <p className={ui.cardText}>¿Eliminar "{name}"? No se puede deshacer.</p>
+            <h2 id="delete-title" className={ui.cardTitle}>Finalizar tratamiento</h2>
+            <p className={ui.cardText}>¿Finalizar "{name}"? No se generarán más tomas y el historial se conserva.</p>
             <div className={ui.actions}>
                 <button type="button" className={`${ui.btn} ${ui.btnOutline}`} onClick={onCancel} autoFocus>
                     No, conservar
                 </button>
                 <button type="button" className={`${ui.btn} ${ui.btnDanger}`} onClick={onConfirm}>
-                    Sí, eliminar
+                    Sí, finalizar
                 </button>
             </div>
         </dialog>
@@ -172,7 +172,7 @@ function Treatments({ groupId, personId }: { groupId: string; personId: string }
             if (editing?._id === treatment._id) stopEdit();
             reload();
         } catch (err) {
-            setDeleteError(err instanceof Error ? err.message : "No se pudo eliminar");
+            setDeleteError(err instanceof Error ? err.message : "No se pudo finalizar");
         }
     };
 
@@ -183,6 +183,9 @@ function Treatments({ groupId, personId }: { groupId: string; personId: string }
                     {editing ? "Editar tratamiento" : "Registrar un tratamiento"}
                 </h2>
                 <p className={ui.success}>Cargá lo que indicó tu médico.</p>
+                {editing && (
+                    <p className={ui.muted}>Los cambios se aplican solo a las próximas tomas. Las anteriores se conservan.</p>
+                )}
 
                 <form className={ui.form} onSubmit={handleSubmit(onSubmit)} noValidate>
                     {FIELDS.map((field) => (
@@ -252,23 +255,30 @@ function Treatments({ groupId, personId }: { groupId: string; personId: string }
                                         Desde el {formatDate(t.startDate)}
                                         {t.endDate && ` hasta el ${formatDate(t.endDate)}`}
                                     </span>
+                                    {t.finishedAt && (
+                                        <strong>Finalizado el {new Date(t.finishedAt).toLocaleDateString("es-AR")}</strong>
+                                    )}
                                 </div>
-                                <button
-                                    type="button"
-                                    className={`${ui.btn} ${ui.btnOutline}`}
-                                    onClick={() => startEdit(t)}
-                                    aria-label={`Editar ${t.name}`}
-                                >
-                                    <Pencil size={20} aria-hidden="true" /> Editar
-                                </button>
-                                <button
-                                    type="button"
-                                    className={`${ui.btn} ${ui.btnDangerOutline}`}
-                                    onClick={() => setToDelete(t)}
-                                    aria-label={`Eliminar ${t.name}`}
-                                >
-                                    <Trash2 size={20} aria-hidden="true" /> Eliminar
-                                </button>
+                                {!t.finishedAt && (
+                                    <>
+                                        <button
+                                            type="button"
+                                            className={`${ui.btn} ${ui.btnOutline}`}
+                                            onClick={() => startEdit(t)}
+                                            aria-label={`Editar ${t.name}`}
+                                        >
+                                            <Pencil size={20} aria-hidden="true" /> Editar
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className={`${ui.btn} ${ui.btnDangerOutline}`}
+                                            onClick={() => setToDelete(t)}
+                                            aria-label={`Finalizar ${t.name}`}
+                                        >
+                                            <Trash2 size={20} aria-hidden="true" /> Finalizar
+                                        </button>
+                                    </>
+                                )}
                             </div>
                         </li>
                     ))}
