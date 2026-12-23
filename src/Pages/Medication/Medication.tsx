@@ -15,6 +15,7 @@ type Treatment = {
     name: string;
     dose: string;
     instructions: string;
+  times?: string[];
     startDate: string;
     endDate?: string;
 };
@@ -25,6 +26,7 @@ type TreatmentForm = {
     name: string;
     dose: string;
     instructions: string;
+  times: string;
     startDate: string;
     endDate: string;
 };
@@ -33,6 +35,7 @@ const EMPTY_FORM: TreatmentForm = {
     name: "",
     dose: "",
     instructions: "",
+  times: "",
     startDate: "",
     endDate: "",
 };
@@ -41,9 +44,18 @@ const FIELDS = [
     { name: "name", label: "Medicamento", type: "text", required: "Escribí el nombre" },
     { name: "dose", label: "Dosis indicada", type: "text", required: "Escribí la dosis" },
     { name: "instructions", label: "Instrucciones", type: "text", required: "Escribí las instrucciones" },
+  { name: "times", label: "Horarios (ej. 08:00, 20:00)", type: "text", required: "Escribí al menos un horario" },
     { name: "startDate", label: "Fecha de inicio", type: "date", required: "Elegí la fecha de inicio" },
     { name: "endDate", label: "Fecha de fin (opcional)", type: "date", required: false },
 ] as const;
+const parseTimes = (value: string) => value.split(",").map((t) => t.trim()).filter(Boolean);
+
+const areValidTimes = (value: string) => {
+  const times = parseTimes(value);
+  const valid = times.length >= 1 && times.length <= 6 && times.every((t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t));
+  return valid || "Usá el formato 08:00, 20:00 (hasta 6)";
+};
+
 const formatDate = (value: string) =>
     new Date(value).toLocaleDateString("es-AR", { timeZone: "UTC" });
 
@@ -105,6 +117,7 @@ function Treatments({ groupId, personId }: { groupId: string; personId: string }
             name: treatment.name,
             dose: treatment.dose,
             instructions: treatment.instructions,
+      times: treatment.times?.join(", ") ?? "",
             startDate: treatment.startDate.slice(0, 10),
             endDate: treatment.endDate?.slice(0, 10) ?? "",
         });
@@ -121,7 +134,7 @@ function Treatments({ groupId, personId }: { groupId: string; personId: string }
         setServerError(null);
         setSaved(false);
         try {
-            const body = { ...form, endDate: form.endDate || undefined };
+            const body = { ...form, times: parseTimes(form.times), endDate: form.endDate || undefined };
             if (editing) await patchJson(`${path}/${editing._id}`, body);
             else await postJson(path, body);
             stopEdit();
@@ -161,7 +174,7 @@ function Treatments({ groupId, personId }: { groupId: string; personId: string }
                                 id={field.name}
                                 type={field.type}
                                 aria-invalid={errors[field.name] ? "true" : "false"}
-                                {...register(field.name, { required: field.required })}
+                                {...register(field.name, { required: field.required, validate: field.name === "times" ? areValidTimes : undefined })}
                             />
                             {errors[field.name] && (
                                 <p className={ui.fieldError} role="alert">{errors[field.name]?.message}</p>
@@ -196,6 +209,7 @@ function Treatments({ groupId, personId }: { groupId: string; personId: string }
                                 <div className={ui.rowText}>
                                     <strong>{t.name} · {t.dose}</strong>
                                     <span>{t.instructions}</span>
+                  {t.times && t.times.length > 0 && <span>Horarios: {t.times.join(", ")}</span>}
                                     <span>
                                         Desde el {formatDate(t.startDate)}
                                         {t.endDate && ` hasta el ${formatDate(t.endDate)}`}
