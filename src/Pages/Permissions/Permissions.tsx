@@ -5,7 +5,7 @@ import PermissionsPanel from "../../Components/Groups/PermissionsPanel";
 import { getTokenPayload } from "../../Auth/token";
 import { useApi } from "../../Hooks/useApi";
 import type { MyGroup } from "../../Utils/GroupTypes";
-import { pickActiveGroup } from "../../Utils/ActiveGroup";
+import { getActiveGroup, pickActiveGroup } from "../../Utils/ActiveGroup";
 import { getNav, getNavLabel } from "../../Utils/Navigation";
 import ui from "../Group.module.css";
 
@@ -13,6 +13,8 @@ export default function Permissions() {
   const user = getTokenPayload();
   const { data: groups, loading, error, reload } = useApi<MyGroup[]>("/groups");
   const active = groups ? pickActiveGroup(groups) : null;
+  const saved = loading && user?.role === "OLDER-ADULT" ? getActiveGroup() : null;
+  const panelGroupId = active?.role === "OLDER-ADULT" ? active._id : saved?.id;
 
   return (
     <AppLayout nav={getNav(user?.role)} navLabel={getNavLabel(user?.role)}>
@@ -25,11 +27,11 @@ export default function Permissions() {
         </div>
         <p className={ui.lead}>
           Elegí qué información puede ver cada persona de{" "}
-          {active?.name ?? "tu grupo"}. Los cambios se aplican en el momento.
+          {active?.name ?? saved?.name ?? "tu grupo"}. Los cambios se aplican en el momento.
         </p>
       </header>
 
-      {loading && !groups && <p className={ui.muted}>Cargando...</p>}
+      {loading && !saved && <p className={ui.muted}>Cargando...</p>}
       {error && (
         <div className={ui.formError} role="alert">
           {error}{" "}
@@ -62,10 +64,10 @@ export default function Permissions() {
         </section>
       )}
 
-      {active && active.role === "OLDER-ADULT" && user && (
+      {panelGroupId && user && (
         <PermissionsPanel
-          key={active._id}
-          groupId={active._id}
+          key={panelGroupId}
+          groupId={panelGroupId}
           personId={user.id}
         />
       )}

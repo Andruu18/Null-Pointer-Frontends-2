@@ -15,8 +15,11 @@ import {
   ROLE_LABEL,
 } from "../../Utils/GroupLabels";
 import { getInitials } from "../../Utils/Initials";
+import SosContactsCard from "../SosContactsCard/SosContactsCard";
 import ui from "../../Pages/Group.module.css";
 
+
+const OTHER_CATEGORIES = CATEGORIES.filter((c) => c.value !== "ALERTS");
 type Props = {
   groupId: string;
   personId: string;
@@ -84,6 +87,8 @@ export default function PermissionsPanel({ groupId, personId }: Props) {
 
   return (
     <>
+    <SosContactsCard base={base} onChanged={history.reload} />
+    <h2 className={ui.cardTitle}>Qué puede ver cada persona</h2>
       <div aria-live="polite">{notice && <p className={ui.success}>{notice}</p>}</div>
       {error && (
         <div className={ui.formError} role="alert">
@@ -128,7 +133,7 @@ export default function PermissionsPanel({ groupId, personId }: Props) {
               </div>
 
               <ul className={ui.switchList}>
-                {CATEGORIES.map((c) => {
+                {OTHER_CATEGORIES.map((c) => {
                   const on = isGranted(m.userId, c.value);
                   const key = keyOf(m.userId, c.value);
                   return (
