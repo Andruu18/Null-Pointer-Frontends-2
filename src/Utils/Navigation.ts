@@ -4,7 +4,6 @@ import {
   CalendarDays,
   ClipboardList,
   House,
-  MessageCircle,
   Pill,
   ShieldAlert,
   User,
@@ -13,8 +12,7 @@ import {
 import type { Role } from "../Auth/token";
 import type { NavItem } from "../Components/AppLayout/AppLayout";
 
-// Menú de cada rol. En el celular se ven los 3 primeros y el resto va a "Más".
-// Las rutas que todavía no existen redirigen a "/" por el catch-all de App.tsx
+
 const PATIENT_NAV: NavItem[] = [
   { to: "/", label: "Mi día", icon: House, end: true },
   { to: "/medicacion", label: "Medicación", icon: Pill },
@@ -29,7 +27,6 @@ const FAMILY_NAV: NavItem[] = [
   { to: "/alertas", label: "Alertas", icon: Bell },
   { to: "/seguimiento", label: "Seguimiento", icon: Activity },
   { to: "/grupos", label: "Mis grupos", icon: Users },
-  { to: "/mensajes", label: "Mensajes", icon: MessageCircle },
   { to: "/perfil", label: "Mi perfil", icon: User },
 ];
 
@@ -55,5 +52,5 @@ export const getNavLabel = (role?: Role): string => {
   return "Navegación familiar";
 };
 
-// Pantalla de grupos de cada rol: el paciente ve su grupo, el resto la lista "Mis grupos"
+
 export const getGroupHomePath = (role?: Role) => (role === "OLDER-ADULT" ? "/grupo" : "/grupos");

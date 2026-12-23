@@ -123,9 +123,14 @@ export default function GroupDetail() {
                   <History size={20} aria-hidden="true" /> Historial de acciones
                 </Link>
               )}
-              <Link to="/invitacion" className={`${ui.btn} ${ui.btnOutline}`}>
-                <Ticket size={20} aria-hidden="true" /> Unirme a otro grupo
-              </Link>
+              {active.role !== "OLDER-ADULT" && (
+                <Link
+                  to="/invitacion"
+                  className={`${ui.btn} ${ui.btnOutline}`}
+                >
+                  <Ticket size={20} aria-hidden="true" /> Unirme a otro grupo
+                </Link>
+              )}
             </div>
           </header>
 
@@ -153,9 +158,8 @@ export default function GroupDetail() {
                 <Lock size={24} aria-hidden="true" /> Privacidad
               </h2>
               <p className={ui.cardText}>
-                Para ver la agenda, la medicación, el seguimiento o la ubicación
-                de una persona, esa persona tiene que autorizarte desde su
-                cuenta.
+                Para ver la agenda, la medicación o el seguimiento de una
+                persona, esa persona tiene que autorizarte desde su cuenta.
               </p>
             </section>
           )}

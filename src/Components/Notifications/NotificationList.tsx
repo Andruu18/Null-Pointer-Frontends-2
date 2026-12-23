@@ -28,7 +28,7 @@ type Props = {
   onSelect?: () => void;
 };
 
-// La misma lista en la campana y en el historial de Mi perfil
+
 export default function NotificationList({ notifications, onSelect }: Props) {
   return (
     <ul className={styles.list}>

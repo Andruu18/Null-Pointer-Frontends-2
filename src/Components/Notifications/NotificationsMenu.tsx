@@ -9,8 +9,8 @@ import ui from "../../Pages/Group.module.css";
 import layout from "../AppLayout/AppLayout.module.css";
 import styles from "./NotificationsMenu.module.css";
 
-const REFRESH = 15_000; // busca avisos nuevos cada 15 segundos
-const VISIBLE = 2; // en la campana van las últimas; el resto, en Mi perfil
+const REFRESH = 15_000; 
+const VISIBLE = 2; 
 
 export default function NotificationsMenu() {
   const titleId = useId();
@@ -23,7 +23,7 @@ export default function NotificationsMenu() {
   const handleOpenChange = (next: boolean) => {
     setOpen(next);
     if (next) reload();
-    // Al cerrar quedan leídas, salvo que haya nuevas que no entraron en la campana
+
     else if (unread > 0 && unread <= VISIBLE) {
       patchJson("/notifications/read").then(reload).catch(() => undefined);
     }

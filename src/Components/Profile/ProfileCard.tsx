@@ -18,13 +18,13 @@ const FIELDS = [
   { name: "phone", label: "Teléfono", type: "tel", autoComplete: "tel" },
 ] as const;
 
-// Lo que se ve cuando no está editando
+
 const DATA = [
   { name: "email", label: "Correo electrónico", icon: Mail },
   { name: "phone", label: "Teléfono", icon: Phone },
 ] as const;
 
-// Los mismos controles que hace el servidor
+
 const RULES = {
   name: { required: "El nombre es obligatorio" },
   lastname: { required: "El apellido es obligatorio" },
@@ -64,7 +64,7 @@ export default function ProfileCard({ profile, onSaved }: Props) {
   const onSubmit = async (data: ProfileForm) => {
     setServerError(null);
     try {
-      // El token nuevo trae el nombre actualizado, que se usa en toda la app
+
       const { token } = await putJson<{ token: string }>("/me", data);
       setToken(token);
       setEditing(false);

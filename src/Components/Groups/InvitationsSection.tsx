@@ -40,7 +40,7 @@ export default function InvitationsSection({ groupId }: Props) {
     setCreateError(null);
     setCopied(null);
     try {
-      // El rol no se elige: cada persona entra con el rol de su cuenta
+ 
       const { invitation } = await postJson<{ invitation: CreatedInvitation }>(
         `/groups/${groupId}/invitations`,
       );

@@ -13,7 +13,7 @@ export default function NotificationsHistory() {
   const [busy, setBusy] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
-  // "Ver todas", en la campana, lleva directo a esta tarjeta
+
   useEffect(() => {
     if (hash === "#avisos" && !loading) {
       sectionRef.current?.scrollIntoView();
@@ -37,7 +37,7 @@ export default function NotificationsHistory() {
       ref={sectionRef}
       id="avisos"
       className={ui.card}
-      style={{ scrollMarginTop: "6rem" }} // para que la barra de arriba no tape el título
+      style={{ scrollMarginTop: "6rem" }} 
       aria-labelledby="avisos-title"
     >
       <div className={ui.cardHeader}>
