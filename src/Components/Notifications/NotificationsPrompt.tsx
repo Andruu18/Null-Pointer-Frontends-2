@@ -72,7 +72,7 @@ export default function NotificationsPrompt() {
           <button
             type="button"
             className={`${ui.btn} ${ui.btnPrimary}`}
-            onClick={() => navigate("/ajustes")}
+            onClick={() => navigate("/perfil")}
           >
             Ver cómo activarlas
           </button>
