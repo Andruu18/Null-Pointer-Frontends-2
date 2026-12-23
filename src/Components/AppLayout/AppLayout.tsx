@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router";
 import * as Popover from "@radix-ui/react-popover";
 import {
@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { clearToken, getTokenPayload } from "../../Auth/token";
 import { getFontScale, setFontScale, type FontScale } from "../../Utils/FontSize";
+import { disconnectPush, getPushStatus } from "../../Utils/Push";
 import { clearActiveGroup } from "../../Utils/ActiveGroup";
 import logo from "../../assets/Logo-Cerca.png";
 import styles from "./AppLayout.module.css";
@@ -24,12 +25,12 @@ export type NavItem = {
 type Props = {
   nav: NavItem[];
   navLabel: string;
-  groupLabel?: string; // nombre del grupo activo; si no viene, se usa el guardado
-  notifications?: number; // cantidad sin leer
+  groupLabel?: string;
+  notifications?: number; 
   children: ReactNode;
 };
 
-// Lugares en la barra de abajo del celular (si hay más, el último es "Más")
+
 const MOBILE_SLOTS = 4;
 
 const FONT_OPTIONS: { scale: FontScale; label: string; sampleSize: string }[] = [
@@ -105,8 +106,11 @@ export default function AppLayout({
   const { pathname } = useLocation();
   const user = getTokenPayload();
 
-  // El panel "Más" se controla con estado para poder cerrarlo al navegar
+
   const [moreOpen, setMoreOpen] = useState(false);
+  useEffect(() => {
+  getPushStatus().catch(() => undefined);
+}, []);
 
   const hasMore = nav.length > MOBILE_SLOTS;
   const extras = hasMore ? nav.slice(MOBILE_SLOTS - 1) : [];
@@ -117,8 +121,12 @@ export default function AppLayout({
       : pathname === item.to || pathname.startsWith(`${item.to}/`);
   const extraActive = extras.some(matches);
 
+  const handleLogout = async () => {
 
-  const handleLogout = () => {
+    await Promise.race([
+      disconnectPush().catch(() => undefined),
+      new Promise((resolve) => setTimeout(resolve, 3000)),
+    ]);
     clearToken();
     clearActiveGroup();
     navigate("/login", { replace: true });
@@ -206,13 +214,13 @@ export default function AppLayout({
 
       <div className={styles.content}>
         <header className={styles.topbar}>
-
           <div className={styles.topActions}>
             <AccessibilityMenu />
 
             <button
               type="button"
               className={styles.iconBtn}
+              onClick={() => navigate("/ajustes")}
               aria-label={
                 notifications
                   ? `Notificaciones, ${notifications} sin leer`
