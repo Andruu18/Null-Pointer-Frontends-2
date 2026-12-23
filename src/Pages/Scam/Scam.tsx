@@ -1,18 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import {
-  Bell,
-  House,
-  Pill,
-  RotateCcw,
-  ShieldAlert,
-  ShieldCheck,
-  ShieldX,
-  User,
-  Users,
-} from "lucide-react";
-import AppLayout, { type NavItem } from "../../Components/AppLayout/AppLayout";
-import { getToken } from "../../Auth/token";
+import { RotateCcw, ShieldAlert, ShieldCheck, ShieldX } from "lucide-react";
+import AppLayout from "../../Components/AppLayout/AppLayout";
+import { getToken, getTokenPayload } from "../../Auth/token";
+import { getNav, getNavLabel } from "../../Utils/Navigation";
 import ui from "../Dashboard.module.css";
 import styles from "./Scam.module.css";
 
@@ -28,16 +19,6 @@ type ScamResult = {
   disclaimer: string;
 };
 
-// Mismo menú que PacientHome
-const NAV: NavItem[] = [
-  { to: "/", label: "Mi día", icon: House, end: true },
-  { to: "/medicacion", label: "Medicación", icon: Pill },
-  { to: "/familia", label: "Mi familia", icon: Users },
-  { to: "/estafa", label: "¿Es estafa?", icon: ShieldAlert },
-  { to: "/alertas", label: "Alertas y SOS", icon: Bell },
-  { to: "/perfil", label: "Mi perfil", icon: User },
-];
-
 // Ícono y texto además del color, para que se entienda sin distinguir colores
 const RISK = {
   LOW: { title: "Riesgo bajo", icon: ShieldCheck, className: styles.low },
@@ -46,6 +27,7 @@ const RISK = {
 };
 
 export default function Scam() {
+  const user = getTokenPayload();
   const [result, setResult] = useState<ScamResult | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
   const resultRef = useRef<HTMLDivElement>(null);
@@ -97,7 +79,7 @@ export default function Scam() {
   const RiskIcon = risk?.icon;
 
   return (
-    <AppLayout nav={NAV} navLabel="Principal">
+    <AppLayout nav={getNav(user?.role)} navLabel={getNavLabel(user?.role)}>
       <section className={ui.hero}>
         <h1>¿Es estafa?</h1>
         <p className={ui.lead}>
