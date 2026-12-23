@@ -8,4 +8,5 @@ export type Treatment = {
   instructions: string;
   startDate: string;
   endDate?: string;
+  finishedAt?: string;
 };
