@@ -1,6 +1,6 @@
-
+/* Destacada: es el permiso más importante */
 .card {
-  background: #fbf1f4;
+  background: color-mix(in srgb, var(--wine) 7%, var(--surface));
   border: 3px solid var(--wine);
 }
 

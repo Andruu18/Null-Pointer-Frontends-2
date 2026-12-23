@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router";
 import * as Popover from "@radix-ui/react-popover";
 import {
@@ -9,7 +9,13 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { clearToken, getTokenPayload } from "../../Auth/token";
-import { getFontScale, setFontScale, type FontScale } from "../../Utils/FontSize";
+import {
+  loadPreferences,
+  savePreferences,
+  usePreferences,
+  type FontScale,
+} from "../../Utils/Preferences";
+import ReadAloudButton from "../Accessibility/ReadAloudButton";
 import { disconnectPush, getPushStatus } from "../../Utils/Push";
 import { clearActiveGroup } from "../../Utils/ActiveGroup";
 import logo from "../../assets/Logo-Cerca.png";
@@ -25,12 +31,12 @@ export type NavItem = {
 type Props = {
   nav: NavItem[];
   navLabel: string;
-  groupLabel?: string;
-  notifications?: number; 
+  groupLabel?: string; // nombre del grupo activo; si no viene, se usa el guardado
+  notifications?: number; // cantidad sin leer
   children: ReactNode;
 };
 
-
+// Lugares en la barra de abajo del celular (si hay más, el último es "Más")
 const MOBILE_SLOTS = 4;
 
 const FONT_OPTIONS: { scale: FontScale; label: string; sampleSize: string }[] = [
@@ -40,12 +46,12 @@ const FONT_OPTIONS: { scale: FontScale; label: string; sampleSize: string }[] = 
 ];
 
 function AccessibilityMenu() {
-  const [scale, setScale] = useState<FontScale>(getFontScale);
+  const { fontSize: scale } = usePreferences();
   const titleId = useId();
 
   const handleScale = (next: FontScale) => {
-    setFontScale(next);
-    setScale(next);
+    // Si falla el servidor, igual queda aplicado en este dispositivo
+    savePreferences({ fontSize: next }).catch(() => undefined);
   };
 
   return (
@@ -105,12 +111,16 @@ export default function AppLayout({
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const user = getTokenPayload();
+  const contentRef = useRef<HTMLElement>(null);
 
-
+  // El panel "Más" se controla con estado para poder cerrarlo al navegar
   const [moreOpen, setMoreOpen] = useState(false);
+
+  // Al entrar: reactiva las notificaciones si las había aceptado y aplica sus preferencias
   useEffect(() => {
-  getPushStatus().catch(() => undefined);
-}, []);
+    getPushStatus().catch(() => undefined);
+    void loadPreferences();
+  }, []);
 
   const hasMore = nav.length > MOBILE_SLOTS;
   const extras = hasMore ? nav.slice(MOBILE_SLOTS - 1) : [];
@@ -122,7 +132,7 @@ export default function AppLayout({
   const extraActive = extras.some(matches);
 
   const handleLogout = async () => {
-
+    // Sin sesión no llegan avisos a este dispositivo. Espera 3 segundos como máximo
     await Promise.race([
       disconnectPush().catch(() => undefined),
       new Promise((resolve) => setTimeout(resolve, 3000)),
@@ -254,7 +264,10 @@ export default function AppLayout({
           </div>
         </header>
 
-        <main className={styles.main}>{children}</main>
+        <main ref={contentRef} className={styles.main}>
+          <ReadAloudButton key={pathname} contentRef={contentRef} />
+          {children}
+        </main>
 
         <footer className={styles.footer}>
           <span>

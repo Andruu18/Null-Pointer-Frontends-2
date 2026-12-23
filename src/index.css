@@ -14,6 +14,65 @@
   --danger-bg: #fdeeee;
   --danger-border: #e0a3a3;
 }
+/* Alto contraste: se activa desde Ajustes */
+:root[data-contrast="high"] {
+  --primary: #00513f;
+  --primary-hover: #003a2d;
+  --primary-bg: #ffffff;
+  --wine: #4d0f24;
+  --wine-hover: #330a18;
+  --cream: #ffffff;
+  --surface: #ffffff;
+  --on-color: #ffffff;
+  --bg: #ffffff;
+  --border: #000000;
+  --text-h: #000000;
+  --text-muted: #1f1f1f;
+  --danger: #8a0000;
+  --danger-bg: #ffffff;
+  --danger-border: #8a0000;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --primary: #5cc9ae;
+  --primary-hover: #8fdcc8;
+  --primary-bg: #1c3a33;
+  --wine: #eba9bd;
+  --wine-hover: #f4c6d3;
+  --cream: #3a2b26;
+  --surface: #1a2623;
+  --on-color: #0b1a16;
+  --bg: #101917;
+  --border: #5a6f68;
+  --text-h: #eef5f2;
+  --text-muted: #b7c7c1;
+  --danger: #ffa3a3;
+  --danger-bg: #3a1c1c;
+  --danger-border: #a85c5c;
+}
+
+:root[data-theme="dark"][data-contrast="high"] {
+  --primary: #7df0d3;
+  --primary-hover: #b4f8e6;
+  --primary-bg: #000000;
+  --wine: #ffc2d3;
+  --wine-hover: #ffdde7;
+  --cream: #000000;
+  --surface: #000000;
+  --on-color: #000000;
+  --bg: #000000;
+  --border: #ffffff;
+  --text-h: #ffffff;
+  --text-muted: #e6e6e6;
+  --danger: #ffb3b3;
+  --danger-bg: #000000;
+  --danger-border: #ffb3b3;
+}
+
+
+
+
 
 *,
 *::before,
