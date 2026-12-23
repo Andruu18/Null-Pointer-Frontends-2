@@ -21,9 +21,24 @@ type ScamResult = {
 
 // Ícono y texto además del color, para que se entienda sin distinguir colores
 const RISK = {
-  LOW: { title: "Riesgo bajo", icon: ShieldCheck, className: styles.low },
-  MEDIUM: { title: "Riesgo medio: tené cuidado", icon: ShieldAlert, className: styles.medium },
-  HIGH: { title: "Riesgo alto: puede ser una estafa", icon: ShieldX, className: styles.high },
+  LOW: {
+    title: "Riesgo bajo",
+    message: "No se detectaron señales evidentes. Verificá por un canal oficial.",
+    icon: ShieldCheck,
+    className: styles.low,
+  },
+  MEDIUM: {
+    title: "Riesgo medio",
+    message: "El mensaje presenta elementos sospechosos.",
+    icon: ShieldAlert,
+    className: styles.medium,
+  },
+  HIGH: {
+    title: "Riesgo alto",
+    message: "El mensaje presenta señales de una posible estafa.",
+    icon: ShieldX,
+    className: styles.high,
+  },
 };
 
 export default function Scam() {
@@ -139,6 +154,7 @@ export default function Scam() {
               <RiskIcon size={34} aria-hidden="true" />
               {risk.title}
             </h2>
+            <p className={styles.riskMessage}>{risk.message}</p>
 
             <div>
               <h3 className={styles.subtitle}>Por qué</h3>

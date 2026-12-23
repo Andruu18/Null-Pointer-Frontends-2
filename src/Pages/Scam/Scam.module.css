@@ -84,6 +84,11 @@
   background: var(--danger);
 }
 
+.riskMessage {
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
 .subtitle {
   margin: 0 0 0.5rem;
   font-size: 1.2rem;
