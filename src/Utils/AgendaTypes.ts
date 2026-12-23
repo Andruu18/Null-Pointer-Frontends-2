@@ -5,4 +5,6 @@ export type AgendaItem = {
   title: string;
   place?: string;
   date: string;
+  status: "PENDING" | "COMPLETED";
+  completedAt?: string;
 };

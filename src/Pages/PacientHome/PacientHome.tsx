@@ -12,6 +12,7 @@ import {
   Users,
 } from "lucide-react";
 import AppLayout from "../../Components/AppLayout/AppLayout";
+import { patchJson } from "../../Auth/Request";
 import { getTokenPayload } from "../../Auth/token";
 import { getNav, getNavLabel } from "../../Utils/Navigation";
 import ui from "../Dashboard.module.css";
@@ -22,13 +23,16 @@ import type { AgendaItem } from "../../Utils/AgendaTypes";
 // TEMPORAL: datos de ejemplo hasta que existan los módulos reales
 const MEDICATION = { name: "Remedio de la presión", detail: "08:00 · 1 comprimido" };
 
-// "11:00 · Centro de jubilados", o solo la hora si no tiene lugar
-const formatDetail = (item: AgendaItem) => {
-  const time = new Date(item.date).toLocaleTimeString("es-AR", {
+const formatTime = (date: string) =>
+  new Date(date).toLocaleTimeString("es-AR", {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
   });
+
+// "11:00 · Centro de jubilados", o solo la hora si no tiene lugar
+const formatDetail = (item: AgendaItem) => {
+  const time = formatTime(item.date);
   return item.place ? `${time} · ${item.place}` : time;
 };
 
@@ -46,6 +50,29 @@ export default function PacientHome() {
   const taken = takenAt !== null;
   // Agenda real del día; se refresca sola como el resto del dashboard
   const today = useApi<AgendaItem[]>("/agenda/day", { refreshEvery: DASHBOARD_REFRESH });
+  // Mientras se guarda, los botones quedan deshabilitados para no tocar dos veces
+  const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [completeError, setCompleteError] = useState<string | null>(null);
+
+  const handleComplete = async (item: AgendaItem) => {
+    setSaving(true);
+    setNotice(null);
+    setCompleteError(null);
+    try {
+      await patchJson(`/agenda/${item.activityId}/complete`, {
+        originalDate: item.originalDate,
+      });
+      setNotice(`¡Muy bien! Marcaste como hecha: ${item.title}.`);
+    } catch (error) {
+      setCompleteError(
+        error instanceof Error ? error.message : "No se pudo completar la actividad",
+      );
+    } finally {
+      setSaving(false);
+      today.reload();
+    }
+  };
 
   // Se puede deshacer por si se toca sin querer
   const handleToggleTaken = () => {
@@ -127,6 +154,14 @@ export default function PacientHome() {
           {today.data && today.data.length === 0 && (
             <p className={ui.lead}>No tenés actividades para hoy.</p>
           )}
+          {completeError && (
+            <p role="alert" className={ui.lead}>
+              {completeError}
+            </p>
+          )}
+          <p role="status" className={ui.lead}>
+            {notice}
+          </p>
 
           {today.data && today.data.length > 0 && (
             <ul className={ui.list}>
@@ -140,6 +175,22 @@ export default function PacientHome() {
                     <strong>{item.title}</strong>
                     <span>{formatDetail(item)}</span>
                   </div>
+                  {item.status === "COMPLETED" ? (
+                    <span className={`${ui.pill} ${ui.pillSoft}`}>
+                      <Check size={18} aria-hidden="true" /> Hecho
+                      {item.completedAt && ` a las ${formatTime(item.completedAt)}`}
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      className={`${ui.btn} ${ui.btnPrimary}`}
+                      aria-label={`Ya lo hice: ${item.title}`}
+                      disabled={saving}
+                      onClick={() => handleComplete(item)}
+                    >
+                      <Check size={20} aria-hidden="true" /> Ya lo hice
+                    </button>
+                  )}
                 </li>
               ))}
             </ul>
