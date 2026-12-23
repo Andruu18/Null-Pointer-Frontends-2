@@ -12,6 +12,7 @@ import Scam from "./Pages/Scam/Scam";
 import GroupHistory from "./Pages/GroupHistory/GroupHistory";
 import Medication from "./Pages/Medication/Medication";
 import Settings from "./Pages/Settings/Settings";
+import Agenda from "./Pages/Agenda/Agenda";
 
 
 export default function App() {
@@ -34,6 +35,7 @@ export default function App() {
           <Route element={<RoleRoute roles={["OLDER-ADULT", "CAREGIVER"]} />}>
             <Route path="/ajustes" element={<Settings />} />
             <Route path="/medicacion" element={<Medication />} />
+            <Route path="/agenda" element={<Agenda />} />
           </Route>
         </Route>
 
