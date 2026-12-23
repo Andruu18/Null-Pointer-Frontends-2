@@ -38,7 +38,7 @@ const CAREGIVER_NAV: NavItem[] = [
   { to: "/medicacion", label: "Medicación", icon: Pill },
   { to: "/agenda", label: "Agenda", icon: CalendarDays },
   { to: "/grupos", label: "Mis grupos", icon: Users },
-  { to: "/observaciones", label: "Observaciones", icon: ClipboardList },
+  { to: "/seguimiento", label: "Seguimiento", icon: ClipboardList },
   { to: "/alertas", label: "Alertas", icon: Bell },
   { to: "/perfil", label: "Mi perfil", icon: User },
 ];
