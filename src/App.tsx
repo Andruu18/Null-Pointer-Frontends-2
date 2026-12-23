@@ -13,6 +13,7 @@ import GroupHistory from "./Pages/GroupHistory/GroupHistory";
 import Medication from "./Pages/Medication/Medication";
 import Settings from "./Pages/Settings/Settings";
 
+
 export default function App() {
   return (
     <BrowserRouter>

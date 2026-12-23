@@ -37,7 +37,6 @@ export default function GroupDetail() {
   const activeId = active?._id;
   const activeName = active?.name;
 
-  // Guarda el grupo que se está mostrando como grupo activo del dispositivo
   useEffect(() => {
     if (activeId && activeName)
       setActiveGroup({ id: activeId, name: activeName });
@@ -48,7 +47,6 @@ export default function GroupDetail() {
     reload();
   };
 
-    // Al eliminar el grupo se vuelve a "Mis grupos"
   const handleDeleted = () => {
     clearActiveGroup();
     navigate("/grupos", { replace: true });
