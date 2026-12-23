@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { NavLink } from "react-router";
-import { Pill, Settings, Ticket, Users } from "lucide-react";
+import { Pill, Ticket, User, Users } from "lucide-react";
 import AppLayout from "../../Components/AppLayout/AppLayout";
 import PeopleInCare from "../../Components/Care/PeopleInCare";
 import MyGroupsCard from "../../Components/Groups/MyGroupCard";
@@ -51,9 +51,9 @@ export default function CaregiverHome() {
                 <Ticket size={28} aria-hidden="true" />
                 <span>Tengo un código</span>
               </NavLink>
-              <NavLink to="/ajustes" className={ui.quickTile}>
-                <Settings size={28} aria-hidden="true" />
-                <span>Ajustes</span>
+              <NavLink to="/perfil" className={ui.quickTile}>
+                <User size={28} aria-hidden="true" />
+                <span>Mi perfil</span>
               </NavLink>
             </div>
           </section>
