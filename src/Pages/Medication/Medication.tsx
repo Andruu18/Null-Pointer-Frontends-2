@@ -4,7 +4,7 @@ import { Pencil, Trash2 } from "lucide-react";
 import AppLayout from "../../Components/AppLayout/AppLayout";
 import { getTokenPayload } from "../../Auth/token";
 import { deleteJson, patchJson, postJson } from "../../Auth/Request";
-import { useApi } from "../../Hooks/useApi";
+import { DASHBOARD_REFRESH, useApi } from "../../Hooks/useApi";
 import type { MyGroup } from "../../Utils/GroupTypes";
 import type { Treatment } from "../../Utils/TreatmentTypes";
 import { pickActiveGroup } from "../../Utils/ActiveGroup";
@@ -18,7 +18,7 @@ type TreatmentForm = {
     name: string;
     dose: string;
     instructions: string;
-  times: string;
+    times: string;
     startDate: string;
     endDate: string;
 };
@@ -27,7 +27,7 @@ const EMPTY_FORM: TreatmentForm = {
     name: "",
     dose: "",
     instructions: "",
-  times: "",
+    times: "",
     startDate: "",
     endDate: "",
 };
@@ -36,16 +36,16 @@ const FIELDS = [
     { name: "name", label: "Medicamento", type: "text", required: "Escribí el nombre" },
     { name: "dose", label: "Dosis indicada", type: "text", required: "Escribí la dosis" },
     { name: "instructions", label: "Instrucciones", type: "text", required: "Escribí las instrucciones" },
-  { name: "times", label: "Horarios (ej. 08:00, 20:00)", type: "text", required: "Escribí al menos un horario" },
+    { name: "times", label: "Horarios (ej. 08:00, 20:00)", type: "text", required: "Escribí al menos un horario" },
     { name: "startDate", label: "Fecha de inicio", type: "date", required: "Elegí la fecha de inicio" },
     { name: "endDate", label: "Fecha de fin (opcional)", type: "date", required: false },
 ] as const;
 const parseTimes = (value: string) => value.split(",").map((t) => t.trim()).filter(Boolean);
 
 const areValidTimes = (value: string) => {
-  const times = parseTimes(value);
-  const valid = times.length >= 1 && times.length <= 6 && times.every((t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t));
-  return valid || "Usá el formato 08:00, 20:00 (hasta 6)";
+    const times = parseTimes(value);
+    const valid = times.length >= 1 && times.length <= 6 && times.every((t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t));
+    return valid || "Usá el formato 08:00, 20:00 (hasta 6)";
 };
 
 const formatDate = (value: string) =>
@@ -88,7 +88,9 @@ function ConfirmDelete({ name, onConfirm, onCancel }: ConfirmProps) {
 
 function Treatments({ groupId, personId }: { groupId: string; personId: string }) {
     const path = `/groups/${groupId}/people/${personId}/treatments`;
-    const { data, loading, error, reload } = useApi<Treatment[]>(path);
+    const { data, loading, error, reload } = useApi<Treatment[]>(path, {
+        refreshEvery: DASHBOARD_REFRESH,
+    });
     const [serverError, setServerError] = useState<string | null>(null);
     const [saved, setSaved] = useState(false);
     const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -109,7 +111,7 @@ function Treatments({ groupId, personId }: { groupId: string; personId: string }
             name: treatment.name,
             dose: treatment.dose,
             instructions: treatment.instructions,
-      times: treatment.times?.join(", ") ?? "",
+            times: treatment.times?.join(", ") ?? "",
             startDate: treatment.startDate.slice(0, 10),
             endDate: treatment.endDate?.slice(0, 10) ?? "",
         });
@@ -201,7 +203,7 @@ function Treatments({ groupId, personId }: { groupId: string; personId: string }
                                 <div className={ui.rowText}>
                                     <strong>{t.name} · {t.dose}</strong>
                                     <span>{t.instructions}</span>
-                  {t.times && t.times.length > 0 && <span>Horarios: {t.times.join(", ")}</span>}
+                                    {t.times && t.times.length > 0 && <span>Horarios: {t.times.join(", ")}</span>}
                                     <span>
                                         Desde el {formatDate(t.startDate)}
                                         {t.endDate && ` hasta el ${formatDate(t.endDate)}`}
