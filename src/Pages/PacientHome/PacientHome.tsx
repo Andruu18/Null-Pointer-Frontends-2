@@ -3,10 +3,8 @@ import { NavLink } from "react-router";
 import {
   CalendarDays,
   Check,
-
   Phone,
   ShieldAlert,
-
   Sun,
   Users,
 } from "lucide-react";
@@ -16,6 +14,7 @@ import { getTokenPayload } from "../../Auth/token";
 import { getNav, getNavLabel } from "../../Utils/Navigation";
 import ui from "../Dashboard.module.css";
 import MyGroupsCard from "../../Components/Groups/MyGroupCard";
+import MyMedicationCard from "../../Components/Medication/MyMedicationCard";
 import TodayIntakes from "../../Components/Medication/TodayIntakes";
 import { DASHBOARD_REFRESH, useApi } from "../../Hooks/useApi";
 import type { AgendaItem } from "../../Utils/AgendaTypes";
@@ -26,11 +25,11 @@ const formatTime = (date: string) =>
     minute: "2-digit",
     hour12: false,
   });
+
 const formatDetail = (item: AgendaItem) => {
   const time = formatTime(item.date);
   return item.place ? `${time} · ${item.place}` : time;
 };
-
 
 const getGreeting = () => {
   const hour = new Date().getHours();
@@ -174,8 +173,7 @@ export default function PacientHome() {
         </section>
       </section>
 
-
-
+      <MyMedicationCard />
       <MyGroupsCard />
     </AppLayout>
   );

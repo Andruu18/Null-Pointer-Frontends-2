@@ -18,9 +18,10 @@ import MembersSection from "../../Components/Groups/MembersSection";
 import { deleteJson, patchJson } from "../../Auth/Request";
 import { getTokenPayload } from "../../Auth/token";
 import { useApi } from "../../Hooks/useApi";
-import type { MyGroup } from "../../Utils/GroupTypes";
+import type { Member, MyGroup } from "../../Utils/GroupTypes";
 import {
   clearActiveGroup,
+  getActiveGroup,
   pickActiveGroup,
   setActiveGroup,
 } from "../../Utils/ActiveGroup";
@@ -34,6 +35,9 @@ export default function GroupDetail() {
   const { data: groups, loading, error, reload } = useApi<MyGroup[]>("/groups");
 
   const active = groups ? pickActiveGroup(groups) : null;
+  // Pide los integrantes del último grupo a la vez que la lista de grupos, para no esperar dos veces
+  const savedId = getActiveGroup()?.id;
+  useApi<Member[]>(`/groups/${savedId}/members`, { enabled: Boolean(savedId) });
   const activeId = active?._id;
   const activeName = active?.name;
 
@@ -48,7 +52,7 @@ export default function GroupDetail() {
     reload();
   };
 
-    // Al eliminar el grupo se vuelve a "Mis grupos"
+  // Al eliminar el grupo se vuelve a "Mis grupos"
   const handleDeleted = () => {
     clearActiveGroup();
     navigate("/grupos", { replace: true });
