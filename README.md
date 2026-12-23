@@ -67,6 +67,18 @@ cualquier pantalla.
 2. Cargar `VITE_API_URL` con la URL del backend publicado.
 3. En el backend, poner la URL del frontend en `FRONTEND_URL`.
 
+## Cómo probarla
+
+Conviene usar dos navegadores, uno por cada persona, con datos ficticios.
+
+1. Registrar a una persona con el rol de cuidador/a y crear un grupo.
+2. Desde el grupo, crear una invitación y copiar el código.
+3. Registrar a una persona mayor y sumarla con ese código.
+4. Con la persona mayor, autorizar la medicación en **Elegir quién ve qué**.
+5. Con el cuidador/a, cargar un tratamiento en **Medicación**. Aparece en el inicio de
+   la persona mayor.
+6. Con la persona mayor, analizar un mensaje sospechoso en **¿Es estafa?**.
+
 ## Pantallas
 
 | Ruta | Pantalla | Quién entra |
@@ -75,8 +87,8 @@ cualquier pantalla.
 | `/` | Inicio, distinto para cada rol | Con sesión iniciada |
 | `/grupos` | Mis grupos | Con sesión iniciada |
 | `/grupo` | Detalle del grupo | Con sesión iniciada |
-| `/grupo/permisos` | Quién puede ver cada tipo de información | Con sesión iniciada |
-| `/grupo/historial` | Historial del grupo | Con sesión iniciada |
+| `/grupo/permisos` | Quién puede ver cada tipo de información | Con sesión iniciada; solo la persona mayor los cambia |
+| `/grupo/historial` | Historial del grupo | Administrador/a del grupo |
 | `/invitacion` | Sumarse a un grupo con un código | Con sesión iniciada |
 | `/medicacion` | Tratamientos | Persona mayor y cuidador/a |
 | `/estafa` | Análisis de mensajes sospechosos | Persona mayor |
@@ -98,5 +110,6 @@ Los datos de los inicios se actualizan solos cada 60 segundos.
 
 ## En desarrollo
 
+- El botón SOS todavía no envía la alerta.
 - Los inicios de cuidador/a y de familiar todavía muestran algunos datos de ejemplo.
 - Las secciones del menú que aún no tienen pantalla llevan al inicio.
