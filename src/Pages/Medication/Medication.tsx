@@ -6,18 +6,10 @@ import { getTokenPayload } from "../../Auth/token";
 import { deleteJson, patchJson, postJson } from "../../Auth/Request";
 import { useApi } from "../../Hooks/useApi";
 import type { MyGroup } from "../../Utils/GroupTypes";
+import type { Treatment } from "../../Utils/TreatmentTypes";
 import { pickActiveGroup } from "../../Utils/ActiveGroup";
 import { getNav, getNavLabel } from "../../Utils/Navigation";
 import ui from "../Group.module.css";
-
-type Treatment = {
-    _id: string;
-    name: string;
-    dose: string;
-    instructions: string;
-    startDate: string;
-    endDate?: string;
-};
 
 type Person = { userId: string; name: string; lastname: string };
 
