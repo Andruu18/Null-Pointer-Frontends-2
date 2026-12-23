@@ -77,6 +77,9 @@ export default function TodayIntakes() {
                         <strong>{intake.name}</strong>
                         <span>{formatTime(intake.scheduledAt)} · {intake.dose}</span>
                     </div>
+                    {intake.status === "OVERDUE" && (
+                        <span className={`${ui.pill} ${ui.pillWine}`}>Sin confirmar</span>
+                    )}
                     <button
                         type="button"
                         className={`${ui.btn} ${ui.btnPrimary}`}
