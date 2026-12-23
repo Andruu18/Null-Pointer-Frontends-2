@@ -5,7 +5,6 @@ import {
   Check,
 
   Phone,
-  Pill,
   ShieldAlert,
 
   Sun,
@@ -17,11 +16,9 @@ import { getTokenPayload } from "../../Auth/token";
 import { getNav, getNavLabel } from "../../Utils/Navigation";
 import ui from "../Dashboard.module.css";
 import MyGroupsCard from "../../Components/Groups/MyGroupCard";
+import MyMedicationCard from "../../Components/Medication/MyMedicationCard";
 import { DASHBOARD_REFRESH, useApi } from "../../Hooks/useApi";
 import type { AgendaItem } from "../../Utils/AgendaTypes";
-
-// TEMPORAL: datos de ejemplo hasta que existan los módulos reales
-const MEDICATION = { name: "Remedio de la presión", detail: "08:00 · 1 comprimido" };
 
 const formatTime = (date: string) =>
   new Date(date).toLocaleTimeString("es-AR", {
@@ -46,8 +43,6 @@ const getGreeting = () => {
 
 export default function PacientHome() {
   const user = getTokenPayload();
-  const [takenAt, setTakenAt] = useState<string | null>(null);
-  const taken = takenAt !== null;
   // Agenda real del día; se refresca sola como el resto del dashboard
   const today = useApi<AgendaItem[]>("/agenda/day", { refreshEvery: DASHBOARD_REFRESH });
   // Mientras se guarda, los botones quedan deshabilitados para no tocar dos veces
@@ -74,17 +69,6 @@ export default function PacientHome() {
     }
   };
 
-  // Se puede deshacer por si se toca sin querer
-  const handleToggleTaken = () => {
-    if (taken) {
-      setTakenAt(null);
-      return;
-    }
-    setTakenAt(
-      new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" }),
-    );
-  };
-
   return (
     <AppLayout nav={getNav(user?.role)} navLabel={getNavLabel(user?.role)}>
       <section className={ui.hero}>
@@ -98,40 +82,7 @@ export default function PacientHome() {
       </section>
 
       <div className={ui.grid}>
-        <section
-          className={`${ui.card} ${ui.cardCream} ${ui.cardCol} ${ui.span7}`}
-          aria-labelledby="meds-title"
-        >
-          <div className={ui.cardHeader}>
-            <h2 id="meds-title" className={ui.cardTitle}>
-              <Pill size={26} aria-hidden="true" /> Tus medicamentos
-            </h2>
-            <span
-              role="status"
-              className={`${ui.pill} ${taken ? ui.pillGreen : ui.pillWine}`}
-            >
-              {taken ? "Al día" : "1 pendiente"}
-            </span>
-          </div>
-
-          <div className={`${ui.row} ${ui.rowBoxed}`}>
-            <span className={`${ui.circle} ${ui.circleLg} ${ui.tCream}`} aria-hidden="true">
-              <Pill size={30} />
-            </span>
-            <div className={ui.rowText}>
-              <strong>{MEDICATION.name}</strong>
-              <span>{MEDICATION.detail}</span>
-            </div>
-          </div>
-
-          <button
-            className={`${ui.btn} ${ui.btnPrimary} ${ui.btnBlock}`}
-            onClick={handleToggleTaken}
-          >
-            <Check size={22} aria-hidden="true" />
-            {taken ? `Tomado a las ${takenAt} · Deshacer` : "Ya lo tomé"}
-          </button>
-        </section>
+        <MyMedicationCard />
 
         <section className={`${ui.card} ${ui.cardCol} ${ui.span5}`} aria-labelledby="today-title">
           <h2 id="today-title" className={ui.cardTitle}>
