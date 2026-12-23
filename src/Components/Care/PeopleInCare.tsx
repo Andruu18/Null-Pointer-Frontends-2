@@ -2,6 +2,7 @@ import { HeartHandshake } from "lucide-react";
 import { DASHBOARD_REFRESH, useApi } from "../../Hooks/useApi";
 import type { MyGroup, Person } from "../../Utils/GroupTypes";
 import { getInitials } from "../../Utils/Initials";
+import PersonMedication from "./PersonMedication";
 import ui from "../../Pages/Dashboard.module.css";
 
 // Adultos mayores del grupo activo
@@ -45,6 +46,7 @@ export default function PeopleInCare({ group }: { group: MyGroup }) {
               </span>
               <h3 className={ui.cardTitle}>{fullName}</h3>
             </div>
+            <PersonMedication groupId={group._id} person={person} />
           </article>
         );
       })}
