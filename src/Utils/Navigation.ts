@@ -17,6 +17,7 @@ const PATIENT_NAV: NavItem[] = [
   { to: "/", label: "Mi día", icon: House, end: true },
   { to: "/medicacion", label: "Medicación", icon: Pill },
   { to: "/alertas", label: "Alertas y SOS", icon: Bell },
+  { to: "/agenda", label: "Agenda", icon: CalendarDays },
   { to: "/grupo", label: "Mi grupo", icon: Users },
   { to: "/estafa", label: "¿Es estafa?", icon: ShieldAlert },
   { to: "/perfil", label: "Mi perfil", icon: User },

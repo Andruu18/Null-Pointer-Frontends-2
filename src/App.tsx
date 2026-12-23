@@ -12,6 +12,7 @@ import Scam from "./Pages/Scam/Scam";
 import GroupHistory from "./Pages/GroupHistory/GroupHistory";
 import Medication from "./Pages/Medication/Medication";
 import Profile from "./Pages/Profile/Profile";
+import Agenda from "./Pages/Agenda/Agenda";
 import Alerts from "./Pages/Alerts/Alerts";
 import HelpAlerts from "./Pages/HelpAlerts/HelpAlerts";
 
@@ -31,11 +32,13 @@ export default function App() {
           <Route path="/perfil" element={<Profile />} />
           <Route path="/alertas" element={<HelpAlerts />} />
           <Route path="/invitacion" element={<JoinGroup />} />
+          <Route path="/ajustes" element={<Navigate to="/perfil" replace />} />
           <Route element={<RoleRoute roles={["OLDER-ADULT"]} />}>
             <Route path="/estafa" element={<Scam />} />
           </Route>
           <Route element={<RoleRoute roles={["OLDER-ADULT", "CAREGIVER"]} />}>
             <Route path="/medicacion" element={<Medication />} />
+            <Route path="/agenda" element={<Agenda />} />
           </Route>
           <Route element={<RoleRoute roles={["CAREGIVER", "FAMILY"]} />}>
             <Route path="/seguimiento" element={<Alerts />} />
