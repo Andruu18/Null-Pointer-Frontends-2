@@ -2,6 +2,7 @@ import { useState } from "react";
 import AppLayout from "../../Components/AppLayout/AppLayout";
 import AccessibilityCard from "../../Components/Accessibility/AccessibilityCard";
 import NotificationsCard from "../../Components/Notifications/NotificationsCard";
+import NotificationsHistory from "../../Components/Notifications/NotificationsHistory";
 import ProfileCard, { type Profile as ProfileData } from "../../Components/Profile/ProfileCard";
 import { getTokenPayload } from "../../Auth/token";
 import { useApi } from "../../Hooks/useApi";
@@ -44,8 +45,9 @@ export default function Profile() {
       )}
 
       {profile && <ProfileCard profile={profile} onSaved={handleSaved} />}
-      <NotificationsCard />
       <AccessibilityCard />
+      <NotificationsCard />
+      <NotificationsHistory />
     </AppLayout>
   );
 }

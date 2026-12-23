@@ -11,8 +11,8 @@ import RoleRoute from "./Auth/RoleRoute";
 import Scam from "./Pages/Scam/Scam";
 import GroupHistory from "./Pages/GroupHistory/GroupHistory";
 import Medication from "./Pages/Medication/Medication";
-import Profile from "./Pages/Profile/Profile";
-import Alerts from "./Pages/Alerts/Alerts";
+import Settings from "./Pages/Settings/Settings";
+
 
 export default function App() {
   return (
@@ -27,17 +27,13 @@ export default function App() {
           <Route path="/grupos" element={<MyGroups />} />
           <Route path="/grupo" element={<GroupDetail />} />
           <Route path="/grupo/permisos" element={<Permissions />} />
-          <Route path="/perfil" element={<Profile />} />
           <Route path="/invitacion" element={<JoinGroup />} />
           <Route element={<RoleRoute roles={["OLDER-ADULT"]} />}>
             <Route path="/estafa" element={<Scam />} />
-            <Route path="/alertas" element={<Alerts />} />
           </Route>
           <Route element={<RoleRoute roles={["OLDER-ADULT", "CAREGIVER"]} />}>
+            <Route path="/ajustes" element={<Settings />} />
             <Route path="/medicacion" element={<Medication />} />
-          </Route>
-          <Route element={<RoleRoute roles={["CAREGIVER", "FAMILY"]} />}>
-            <Route path="/seguimiento" element={<Alerts />} />
           </Route>
         </Route>
 

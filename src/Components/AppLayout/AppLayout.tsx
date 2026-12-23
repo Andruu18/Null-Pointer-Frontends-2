@@ -3,7 +3,6 @@ import { NavLink, useLocation, useNavigate } from "react-router";
 import * as Popover from "@radix-ui/react-popover";
 import {
   Accessibility,
-  Bell,
   Ellipsis,
   LogOut,
   type LucideIcon,
@@ -13,6 +12,7 @@ import { loadAvatar } from "../../Utils/Avatar";
 import { loadPreferences } from "../../Utils/Preferences";
 import AccessibilityOptions from "../Accessibility/AccessibilityOptions";
 import ReadAloudButton from "../Accessibility/ReadAloudButton";
+import NotificationsMenu from "../Notifications/NotificationsMenu";
 import { ProfileLink } from "../Profile/UserAvatar";
 import { disconnectPush, getPushStatus } from "../../Utils/Push";
 import { clearActiveGroup } from "../../Utils/ActiveGroup";
@@ -30,7 +30,6 @@ type Props = {
   nav: NavItem[];
   navLabel: string;
   groupLabel?: string; // nombre del grupo activo; si no viene, se usa el guardado
-  notifications?: number; // cantidad sin leer
   children: ReactNode;
 };
 
@@ -81,16 +80,13 @@ function AccessibilityMenu() {
 export default function AppLayout({
   nav,
   navLabel,
-  notifications,
   children,
 }: Props) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const contentRef = useRef<HTMLElement>(null);
 
-
   const [moreOpen, setMoreOpen] = useState(false);
-
 
   useEffect(() => {
     getPushStatus().catch(() => undefined);
@@ -200,23 +196,7 @@ export default function AppLayout({
           <div className={styles.topActions}>
             <AccessibilityMenu />
 
-            <button
-              type="button"
-              className={styles.iconBtn}
-              onClick={() => navigate("/perfil")}
-              aria-label={
-                notifications
-                  ? `Notificaciones, ${notifications} sin leer`
-                  : "Notificaciones"
-              }
-            >
-              <Bell size={22} aria-hidden="true" />
-              {notifications ? (
-                <span className={styles.bellBadge} aria-hidden="true">
-                  {notifications > 99 ? "99+" : notifications}
-                </span>
-              ) : null}
-            </button>
+            <NotificationsMenu />
 
             <button
               type="button"
