@@ -4,7 +4,7 @@ import { Pencil, Trash2 } from "lucide-react";
 import AppLayout from "../../Components/AppLayout/AppLayout";
 import { getTokenPayload } from "../../Auth/token";
 import { deleteJson, patchJson, postJson } from "../../Auth/Request";
-import { useApi } from "../../Hooks/useApi";
+import { DASHBOARD_REFRESH, useApi } from "../../Hooks/useApi";
 import type { MyGroup } from "../../Utils/GroupTypes";
 import type { Treatment } from "../../Utils/TreatmentTypes";
 import { pickActiveGroup } from "../../Utils/ActiveGroup";
@@ -106,7 +106,9 @@ function ConfirmDelete({ name, onConfirm, onCancel }: ConfirmProps) {
 
 function Treatments({ groupId, personId }: { groupId: string; personId: string }) {
     const path = `/groups/${groupId}/people/${personId}/treatments`;
-    const { data, loading, error, reload } = useApi<Treatment[]>(path);
+    const { data, loading, error, reload } = useApi<Treatment[]>(path, {
+        refreshEvery: DASHBOARD_REFRESH,
+    });
     const [serverError, setServerError] = useState<string | null>(null);
     const [saved, setSaved] = useState(false);
     const [deleteError, setDeleteError] = useState<string | null>(null);
