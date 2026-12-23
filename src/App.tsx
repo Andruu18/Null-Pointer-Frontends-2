@@ -12,6 +12,7 @@ import Scam from "./Pages/Scam/Scam";
 import GroupHistory from "./Pages/GroupHistory/GroupHistory";
 import Medication from "./Pages/Medication/Medication";
 import Profile from "./Pages/Profile/Profile";
+import Alerts from "./Pages/Alerts/Alerts";
 
 export default function App() {
   return (
@@ -30,9 +31,13 @@ export default function App() {
           <Route path="/invitacion" element={<JoinGroup />} />
           <Route element={<RoleRoute roles={["OLDER-ADULT"]} />}>
             <Route path="/estafa" element={<Scam />} />
+            <Route path="/alertas" element={<Alerts />} />
           </Route>
           <Route element={<RoleRoute roles={["OLDER-ADULT", "CAREGIVER"]} />}>
             <Route path="/medicacion" element={<Medication />} />
+          </Route>
+          <Route element={<RoleRoute roles={["CAREGIVER", "FAMILY"]} />}>
+            <Route path="/seguimiento" element={<Alerts />} />
           </Route>
         </Route>
 
