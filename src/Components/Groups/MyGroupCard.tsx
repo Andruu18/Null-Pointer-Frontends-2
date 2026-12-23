@@ -11,7 +11,10 @@ import { getGroupHomePath } from "../../Utils/Navigation";
 import ui from "../../Pages/Dashboard.module.css";
 
 
-export default function MyGroupsCard() {
+// onSelect le avisa a la pantalla que se eligió otro grupo
+type Props = { onSelect?: (groupId: string) => void };
+
+export default function MyGroupsCard({ onSelect }: Props) {
   const user = getTokenPayload();
   const isPatient = user?.role === "OLDER-ADULT";
   const { data: groups, loading, error, reload } = useApi<MyGroup[]>("/groups", {
@@ -25,6 +28,7 @@ export default function MyGroupsCard() {
   const select = (group: MyGroup) => {
     setActiveGroup({ id: group._id, name: group.name });
     setActiveId(group._id);
+    onSelect?.(group._id);
   };
 
   return (
