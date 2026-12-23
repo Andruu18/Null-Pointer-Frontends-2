@@ -12,6 +12,7 @@ La API está en [Null-Pointer-Backend-2](https://github.com/Andruu18/Null-Pointe
 - TanStack Query para pedir los datos y mantenerlos actualizados
 - React Hook Form para los formularios
 - CSS Modules y Lucide para los estilos y los íconos
+- Web Push y un service worker para las notificaciones
 
 ## Instalación
 
@@ -44,7 +45,7 @@ Se necesita Node.js 22.22 o superior, pnpm y el backend de Cerca funcionando.
 
 | Variable | Obligatoria | Para qué sirve |
 | --- | --- | --- |
-| `VITE_API_URL` | Sí | URL del backend |
+| `VITE_API_URL` | Sí | URL del backend, sin barra al final |
 
 Las variables que empiezan con `VITE_` quedan visibles en el navegador, por eso
 acá no van claves ni contraseñas.
@@ -75,9 +76,17 @@ Conviene usar dos navegadores, uno por cada persona, con datos ficticios.
 2. Desde el grupo, crear una invitación y copiar el código.
 3. Registrar a una persona mayor y sumarla con ese código.
 4. Con la persona mayor, autorizar la medicación en **Elegir quién ve qué**.
-5. Con el cuidador/a, cargar un tratamiento en **Medicación**. Aparece en el inicio de
-   la persona mayor.
-6. Con la persona mayor, analizar un mensaje sospechoso en **¿Es estafa?**.
+5. Con el cuidador/a, cargar un tratamiento en **Medicación**, con un horario para hoy.
+   Aparece en el inicio de la persona mayor, que puede tocar **Ya lo tomé**, posponerlo
+   u omitirlo.
+6. Con la persona mayor, elegir al cuidador/a en **Quién recibe mi SOS**, dentro de los
+   permisos, y tocar **Pedir ayuda** en el inicio.
+7. Con el cuidador/a, responder el pedido en **Alertas**.
+8. Con la persona mayor, analizar un mensaje sospechoso en **¿Es estafa?**.
+
+Para recibir avisos en el dispositivo hay que activarlos en **Mi perfil** y el backend tiene
+que tener configuradas las claves de Web Push. En iPhone, primero hay que agregar Cerca a la
+pantalla de inicio.
 
 ## Pantallas
 
@@ -91,6 +100,11 @@ Conviene usar dos navegadores, uno por cada persona, con datos ficticios.
 | `/grupo/historial` | Historial del grupo | Administrador/a del grupo |
 | `/invitacion` | Sumarse a un grupo con un código | Con sesión iniciada |
 | `/medicacion` | Tratamientos | Persona mayor y cuidador/a |
+| `/agenda` | Actividades de la persona mayor | Persona mayor y cuidador/a |
+| `/seguimiento` | Observaciones | Cuidador/a y familiar |
+| `/historial` | Tomas y actividades entre dos fechas | Con sesión iniciada; está en el menú de cuidador/a y familiar |
+| `/alertas` | Pedidos de ayuda | Con sesión iniciada |
+| `/perfil` | Datos, foto, accesibilidad y notificaciones | Con sesión iniciada |
 | `/estafa` | Análisis de mensajes sospechosos | Persona mayor |
 
 `ProtectedRoute` pide tener la sesión iniciada y `RoleRoute` revisa el rol. Son una
@@ -107,9 +121,15 @@ ayuda para la navegación: los permisos se controlan siempre en el backend.
 | `src/Utils` | Tipos y funciones compartidas |
 
 Los grupos, la agenda y la medicación de los inicios se actualizan solos cada 60 segundos.
+Las notificaciones, cada 15, y los pedidos de ayuda, cada 5.
 
-## En desarrollo
+## Accesibilidad
 
-- El botón SOS todavía no envía la alerta.
-- Los inicios de cuidador/a y de familiar todavía muestran algunos datos de ejemplo.
-- Las secciones del menú que aún no tienen pantalla llevan al inicio.
+Cada persona puede elegir el tamaño de letra, el alto contraste, el modo oscuro y un botón
+que lee la pantalla en voz alta. Las preferencias se guardan en su cuenta.
+
+## Pendiente
+
+- Avisar a la familia desde el resultado de **¿Es estafa?**.
+- Enviar la ubicación junto con el SOS.
+- Sumar pruebas automatizadas.
