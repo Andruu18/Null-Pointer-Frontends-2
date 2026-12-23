@@ -8,14 +8,12 @@ import {
   LogOut,
   type LucideIcon,
 } from "lucide-react";
-import { clearToken, getTokenPayload } from "../../Auth/token";
-import {
-  loadPreferences,
-  savePreferences,
-  usePreferences,
-  type FontScale,
-} from "../../Utils/Preferences";
+import { clearToken } from "../../Auth/token";
+import { loadAvatar } from "../../Utils/Avatar";
+import { loadPreferences } from "../../Utils/Preferences";
+import AccessibilityOptions from "../Accessibility/AccessibilityOptions";
 import ReadAloudButton from "../Accessibility/ReadAloudButton";
+import { ProfileLink } from "../Profile/UserAvatar";
 import { disconnectPush, getPushStatus } from "../../Utils/Push";
 import { clearActiveGroup } from "../../Utils/ActiveGroup";
 import logo from "../../assets/Logo-Cerca.png";
@@ -39,20 +37,8 @@ type Props = {
 // Lugares en la barra de abajo del celular (si hay más, el último es "Más")
 const MOBILE_SLOTS = 4;
 
-const FONT_OPTIONS: { scale: FontScale; label: string; sampleSize: string }[] = [
-  { scale: "small", label: "Chica", sampleSize: "0.9rem" },
-  { scale: "normal", label: "Normal", sampleSize: "1.15rem" },
-  { scale: "large", label: "Grande", sampleSize: "1.45rem" },
-];
-
 function AccessibilityMenu() {
-  const { fontSize: scale } = usePreferences();
   const titleId = useId();
-
-  const handleScale = (next: FontScale) => {
-    // Si falla el servidor, igual queda aplicado en este dispositivo
-    savePreferences({ fontSize: next }).catch(() => undefined);
-  };
 
   return (
     <Popover.Root>
@@ -69,33 +55,23 @@ function AccessibilityMenu() {
       <Popover.Portal>
         <Popover.Content
           className={styles.a11yPanel}
+          // Si no entra en la pantalla (por ejemplo, con letra grande), se desliza
+          style={{
+            display: "grid",
+            gap: "0.75rem",
+            width: "26rem",
+            maxHeight: "var(--radix-popover-content-available-height)",
+            overflowY: "auto",
+          }}
           align="end"
           sideOffset={8}
           collisionPadding={16}
+          aria-labelledby={titleId}
         >
           <p className={styles.a11yTitle} id={titleId}>
-            Tamaño de letra
+            Accesibilidad
           </p>
-          <div
-            role="group"
-            aria-labelledby={titleId}
-            className={styles.fontOptions}
-          >
-            {FONT_OPTIONS.map((o) => (
-              <button
-                key={o.scale}
-                type="button"
-                className={styles.fontBtn}
-                aria-pressed={scale === o.scale}
-                onClick={() => handleScale(o.scale)}
-              >
-                <span className={styles.fontSample} style={{ fontSize: o.sampleSize }}>
-                  A
-                </span>
-                <span>{o.label}</span>
-              </button>
-            ))}
-          </div>
+          <AccessibilityOptions />
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
@@ -110,16 +86,16 @@ export default function AppLayout({
 }: Props) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const user = getTokenPayload();
   const contentRef = useRef<HTMLElement>(null);
 
-  // El panel "Más" se controla con estado para poder cerrarlo al navegar
+
   const [moreOpen, setMoreOpen] = useState(false);
 
-  // Al entrar: reactiva las notificaciones si las había aceptado y aplica sus preferencias
+
   useEffect(() => {
     getPushStatus().catch(() => undefined);
     void loadPreferences();
+    void loadAvatar();
   }, []);
 
   const hasMore = nav.length > MOBILE_SLOTS;
@@ -132,7 +108,6 @@ export default function AppLayout({
   const extraActive = extras.some(matches);
 
   const handleLogout = async () => {
-    // Sin sesión no llegan avisos a este dispositivo. Espera 3 segundos como máximo
     await Promise.race([
       disconnectPush().catch(() => undefined),
       new Promise((resolve) => setTimeout(resolve, 3000)),
@@ -141,8 +116,6 @@ export default function AppLayout({
     clearActiveGroup();
     navigate("/login", { replace: true });
   };
-
-  const initials = `${user?.name?.charAt(0) ?? ""}${user?.lastname?.charAt(0) ?? ""}`.toUpperCase();
 
   return (
     <div className={styles.layout}>
@@ -230,7 +203,7 @@ export default function AppLayout({
             <button
               type="button"
               className={styles.iconBtn}
-              onClick={() => navigate("/ajustes")}
+              onClick={() => navigate("/perfil")}
               aria-label={
                 notifications
                   ? `Notificaciones, ${notifications} sin leer`
@@ -254,13 +227,7 @@ export default function AppLayout({
               <LogOut size={22} aria-hidden="true" />
             </button>
 
-            <div
-              className={styles.avatar}
-              role="img"
-              aria-label={`Sesión de ${user?.name ?? ""} ${user?.lastname ?? ""}`}
-            >
-              {initials}
-            </div>
+            <ProfileLink />
           </div>
         </header>
 
