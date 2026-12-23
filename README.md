@@ -53,3 +53,37 @@ acá no van claves ni contraseñas.
 | `pnpm build` | Revisa los tipos y genera la versión de producción en `dist` |
 | `pnpm preview` | Muestra la versión de producción en la computadora |
 | `pnpm lint` | Busca errores de estilo y malas prácticas |
+
+## Pantallas
+
+| Ruta | Pantalla | Quién entra |
+| --- | --- | --- |
+| `/login`, `/register` | Inicio de sesión y registro | Cualquiera |
+| `/` | Inicio, distinto para cada rol | Con sesión iniciada |
+| `/grupos` | Mis grupos | Con sesión iniciada |
+| `/grupo` | Detalle del grupo | Con sesión iniciada |
+| `/grupo/permisos` | Quién puede ver cada tipo de información | Con sesión iniciada |
+| `/grupo/historial` | Historial del grupo | Con sesión iniciada |
+| `/invitacion` | Sumarse a un grupo con un código | Con sesión iniciada |
+| `/medicacion` | Tratamientos | Persona mayor y cuidador/a |
+| `/estafa` | Análisis de mensajes sospechosos | Persona mayor |
+
+`ProtectedRoute` pide tener la sesión iniciada y `RoleRoute` revisa el rol. Son una
+ayuda para la navegación: los permisos se controlan siempre en el backend.
+
+## Organización del código
+
+| Carpeta | Contenido |
+| --- | --- |
+| `src/Pages` | Una carpeta por pantalla |
+| `src/Components` | Partes que se usan en las pantallas |
+| `src/Auth` | Sesión, rutas protegidas y pedidos al backend |
+| `src/Hooks` | `useApi`, que pide datos e informa si está cargando o hubo un error |
+| `src/Utils` | Tipos y funciones compartidas |
+
+Los datos de los inicios se actualizan solos cada 60 segundos.
+
+## En desarrollo
+
+- Los inicios de cuidador/a y de familiar todavía muestran algunos datos de ejemplo.
+- Las secciones del menú que aún no tienen pantalla llevan al inicio.
