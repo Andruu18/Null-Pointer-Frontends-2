@@ -1,115 +1,78 @@
-# Cerca - Frontend
+# React + TypeScript + Vite
 
-Aplicación web para acompañar a personas mayores junto a su familia y sus
-cuidadores. Cada persona mayor decide quién puede ver su información.
+This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
-La API está en [Null-Pointer-Backend-2](https://github.com/Andruu18/Null-Pointer-Backend-2).
+Currently, two official plugins are available:
 
-## Tecnologías
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
 
-- React, TypeScript y Vite
-- React Router para las pantallas y las rutas protegidas
-- TanStack Query para pedir los datos y mantenerlos actualizados
-- React Hook Form para los formularios
-- CSS Modules y Lucide para los estilos y los íconos
+## React Compiler
 
-## Instalación
+The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
 
-Se necesita Node.js 22.22 o superior, pnpm y el backend de Cerca funcionando.
+Note: This will impact Vite dev & build performances.
+You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
 
-1. Clonar el repositorio e instalar las dependencias:
+## Expanding the ESLint configuration
 
-   ```bash
-   git clone https://github.com/Andruu18/Null-Pointer-Frontends-2.git
-   cd Null-Pointer-Frontends-2
-   pnpm install
-   ```
+If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
 
-2. Crear el archivo `.env` a partir del ejemplo:
+```js
+export default defineConfig([
+  globalIgnores(['dist']),
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      // Other configs...
 
-   ```bash
-   cp .env.example .env
-   ```
+      // Remove tseslint.configs.recommended and replace with this
+      tseslint.configs.recommendedTypeChecked,
+      // Alternatively, use this for stricter rules
+      tseslint.configs.strictTypeChecked,
+      // Optionally, add this for stylistic rules
+      tseslint.configs.stylisticTypeChecked,
 
-3. Levantar la aplicación en modo desarrollo:
+      // Other configs...
+    ],
+    languageOptions: {
+      parserOptions: {
+        project: ['./tsconfig.node.json', './tsconfig.app.json'],
+        tsconfigRootDir: import.meta.dirname,
+      },
+      // other options...
+    },
+  },
+])
 
-   ```bash
-   pnpm dev
-   ```
+```
 
-4. Abrir `http://localhost:5173`. El backend solo acepta pedidos desde esa dirección
-   y desde la que tenga configurada en `FRONTEND_URL`.
+You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
 
-## Variables de entorno
+```js
+// eslint.config.js
+import reactX from 'eslint-plugin-react-x'
+import reactDom from 'eslint-plugin-react-dom'
 
-| Variable | Obligatoria | Para qué sirve |
-| --- | --- | --- |
-| `VITE_API_URL` | Sí | URL del backend |
+export default defineConfig([
+  globalIgnores(['dist']),
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      // Other configs...
+      // Enable lint rules for React
+      reactX.configs['recommended-typescript'],
+      // Enable lint rules for React DOM
+      reactDom.configs.recommended,
+    ],
+    languageOptions: {
+      parserOptions: {
+        project: ['./tsconfig.node.json', './tsconfig.app.json'],
+        tsconfigRootDir: import.meta.dirname,
+      },
+      // other options...
+    },
+  },
+])
 
-Las variables que empiezan con `VITE_` quedan visibles en el navegador, por eso
-acá no van claves ni contraseñas.
-
-## Comandos
-
-| Comando | Qué hace |
-| --- | --- |
-| `pnpm dev` | Levanta la aplicación y la actualiza con cada cambio |
-| `pnpm build` | Revisa los tipos y genera la versión de producción en `dist` |
-| `pnpm preview` | Muestra la versión de producción en `http://localhost:4173` (hay que ponerla en `FRONTEND_URL`) |
-| `pnpm lint` | Busca errores y malas prácticas en el código |
-
-## Publicación en Vercel
-
-`vercel.json` hace que todas las rutas carguen la aplicación, así se puede recargar
-cualquier pantalla.
-
-1. Importar el repositorio en Vercel.
-2. Cargar `VITE_API_URL` con la URL del backend publicado.
-3. En el backend, poner la URL del frontend en `FRONTEND_URL`.
-
-## Cómo probarla
-
-Conviene usar dos navegadores, uno por cada persona, con datos ficticios.
-
-1. Registrar a una persona con el rol de cuidador/a y crear un grupo.
-2. Desde el grupo, crear una invitación y copiar el código.
-3. Registrar a una persona mayor y sumarla con ese código.
-4. Con la persona mayor, autorizar la medicación en **Elegir quién ve qué**.
-5. Con el cuidador/a, cargar un tratamiento en **Medicación**. Aparece en el inicio de
-   la persona mayor.
-6. Con la persona mayor, analizar un mensaje sospechoso en **¿Es estafa?**.
-
-## Pantallas
-
-| Ruta | Pantalla | Quién entra |
-| --- | --- | --- |
-| `/login`, `/register` | Inicio de sesión y registro | Cualquiera |
-| `/` | Inicio, distinto para cada rol | Con sesión iniciada |
-| `/grupos` | Mis grupos | Con sesión iniciada |
-| `/grupo` | Detalle del grupo | Con sesión iniciada |
-| `/grupo/permisos` | Quién puede ver cada tipo de información | Con sesión iniciada; solo la persona mayor los cambia |
-| `/grupo/historial` | Historial del grupo | Administrador/a del grupo |
-| `/invitacion` | Sumarse a un grupo con un código | Con sesión iniciada |
-| `/medicacion` | Tratamientos | Persona mayor y cuidador/a |
-| `/estafa` | Análisis de mensajes sospechosos | Persona mayor |
-
-`ProtectedRoute` pide tener la sesión iniciada y `RoleRoute` revisa el rol. Son una
-ayuda para la navegación: los permisos se controlan siempre en el backend.
-
-## Organización del código
-
-| Carpeta | Contenido |
-| --- | --- |
-| `src/Pages` | Una carpeta por pantalla |
-| `src/Components` | Partes que se usan en las pantallas |
-| `src/Auth` | Sesión, rutas protegidas y pedidos al backend |
-| `src/Hooks` | `useApi`, que pide datos e informa si está cargando o hubo un error |
-| `src/Utils` | Tipos y funciones compartidas |
-
-Los grupos, la agenda y la medicación de los inicios se actualizan solos cada 60 segundos.
-
-## En desarrollo
-
-- El botón SOS todavía no envía la alerta.
-- Los inicios de cuidador/a y de familiar todavía muestran algunos datos de ejemplo.
-- Las secciones del menú que aún no tienen pantalla llevan al inicio.
+```
