@@ -14,6 +14,7 @@ import Medication from "./Pages/Medication/Medication";
 import Profile from "./Pages/Profile/Profile";
 import Alerts from "./Pages/Alerts/Alerts";
 import HelpAlerts from "./Pages/HelpAlerts/HelpAlerts";
+import History from "./Pages/History/History";
 
 export default function App() {
   return (
@@ -40,6 +41,7 @@ export default function App() {
           <Route element={<RoleRoute roles={["CAREGIVER", "FAMILY"]} />}>
             <Route path="/seguimiento" element={<Alerts />} />
           </Route>
+          <Route path="/historial" element={<History />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />
