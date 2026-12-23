@@ -13,7 +13,7 @@ type Tracking = {
         _id: string;
         treatment: Treatment | null;
         scheduledAt: string;
-        status: "PENDING" | "CONFIRMED" | "OVERDUE";
+        status: "PENDING" | "CONFIRMED" | "OVERDUE" | "SKIPPED";
     }[];
     activities: {
         activityId: string;
@@ -52,7 +52,7 @@ function Records({ groupId }: { groupId: string }) {
             title: i.treatment ? `${i.treatment.name} (${i.treatment.dose})` : "Medicación",
             date: i.scheduledAt,
             status:
-                i.status === "CONFIRMED" ? "Confirmada" : i.status === "OVERDUE" ? "Vencida" : "Pendiente",
+                i.status === "CONFIRMED" ? "Confirmada" : i.status === "OVERDUE" ? "Vencida" : i.status === "SKIPPED" ? "Omitida" : "Pendiente",
         })),
         ...(data?.activities ?? []).map((a) => ({
             key: `${a.activityId}-${a.originalDate}`,
