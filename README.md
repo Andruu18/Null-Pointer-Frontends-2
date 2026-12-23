@@ -55,7 +55,7 @@ acá no van claves ni contraseñas.
 | --- | --- |
 | `pnpm dev` | Levanta la aplicación y la actualiza con cada cambio |
 | `pnpm build` | Revisa los tipos y genera la versión de producción en `dist` |
-| `pnpm preview` | Muestra la versión de producción en la computadora |
+| `pnpm preview` | Muestra la versión de producción en `http://localhost:4173` (hay que ponerla en `FRONTEND_URL`) |
 | `pnpm lint` | Busca errores y malas prácticas en el código |
 
 ## Publicación en Vercel
@@ -106,7 +106,7 @@ ayuda para la navegación: los permisos se controlan siempre en el backend.
 | `src/Hooks` | `useApi`, que pide datos e informa si está cargando o hubo un error |
 | `src/Utils` | Tipos y funciones compartidas |
 
-Los datos de los inicios se actualizan solos cada 60 segundos.
+Los grupos, la agenda y la medicación de los inicios se actualizan solos cada 60 segundos.
 
 ## En desarrollo
 
