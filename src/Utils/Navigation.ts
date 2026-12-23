@@ -3,6 +3,7 @@ import {
   Bell,
   CalendarDays,
   ClipboardList,
+  History,
   House,
   Pill,
   ShieldAlert,
@@ -27,6 +28,7 @@ const FAMILY_NAV: NavItem[] = [
   { to: "/", label: "Resumen familiar", icon: House, end: true },
   { to: "/alertas", label: "Alertas", icon: Bell },
   { to: "/seguimiento", label: "Seguimiento", icon: Activity },
+  { to: "/historial", label: "Historial", icon: History },
   { to: "/grupos", label: "Mis grupos", icon: Users },
   { to: "/perfil", label: "Mi perfil", icon: User },
 ];
@@ -37,6 +39,7 @@ const CAREGIVER_NAV: NavItem[] = [
   { to: "/agenda", label: "Agenda", icon: CalendarDays },
   { to: "/grupos", label: "Mis grupos", icon: Users },
   { to: "/seguimiento", label: "Seguimiento", icon: ClipboardList },
+  { to: "/historial", label: "Historial", icon: History },
   { to: "/alertas", label: "Alertas", icon: Bell },
   { to: "/perfil", label: "Mi perfil", icon: User },
 ];
