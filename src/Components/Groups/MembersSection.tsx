@@ -10,9 +10,9 @@ import ui from "../../Pages/Group.module.css";
 type Props = {
   groupId: string;
   myId: string;
-  isAdmin: boolean; // si quien mira administra el grupo
-  creatorId?: string; // quien creó el grupo: nadie más lo puede quitar
-  onSelfChanged: () => void; // cuando el admin se cambia a sí mismo, se recarga la página
+  isAdmin: boolean;
+  creatorId?: string;
+  onSelfChanged: () => void;
 };
 
 export default function MembersSection({

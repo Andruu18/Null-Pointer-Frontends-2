@@ -27,7 +27,7 @@ export const getTokenPayload = (): TokenPayload | null => {
   }
 };
 
-// Hay sesión solo si el token existe y no venció (el backend lo emite por 1 hora)
+
 export const isLoggedIn = (): boolean => {
   const payload = getTokenPayload();
   if (!payload || payload.exp * 1000 <= Date.now()) {

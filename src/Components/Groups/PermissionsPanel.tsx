@@ -33,7 +33,7 @@ export default function PermissionsPanel({ groupId, personId }: Props) {
   const consents = useApi<ConsentRow[]>(`${base}/consents`);
   const history = useApi<ConsentHistoryRow[]>(`${base}/consents/history`);
 
-  // Cambios hechos en esta pantalla, para que el interruptor responda al instante
+
   const [overrides, setOverrides] = useState<Record<string, boolean>>({});
   const [pendingKey, setPendingKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
