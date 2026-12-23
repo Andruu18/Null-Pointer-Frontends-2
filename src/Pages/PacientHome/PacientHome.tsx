@@ -3,10 +3,8 @@ import { NavLink } from "react-router";
 import {
   CalendarDays,
   Check,
-
   Phone,
   ShieldAlert,
-
   Sun,
   Users,
 } from "lucide-react";
@@ -17,6 +15,7 @@ import { getNav, getNavLabel } from "../../Utils/Navigation";
 import ui from "../Dashboard.module.css";
 import MyGroupsCard from "../../Components/Groups/MyGroupCard";
 import MyMedicationCard from "../../Components/Medication/MyMedicationCard";
+import TodayIntakes from "../../Components/Medication/TodayIntakes";
 import { DASHBOARD_REFRESH, useApi } from "../../Hooks/useApi";
 import type { AgendaItem } from "../../Utils/AgendaTypes";
 
@@ -27,12 +26,10 @@ const formatTime = (date: string) =>
     hour12: false,
   });
 
-// "11:00 · Centro de jubilados", o solo la hora si no tiene lugar
 const formatDetail = (item: AgendaItem) => {
   const time = formatTime(item.date);
   return item.place ? `${time} · ${item.place}` : time;
 };
-
 
 const getGreeting = () => {
   const hour = new Date().getHours();
@@ -43,9 +40,7 @@ const getGreeting = () => {
 
 export default function PacientHome() {
   const user = getTokenPayload();
-  // Agenda real del día; se refresca sola como el resto del dashboard
   const today = useApi<AgendaItem[]>("/agenda/day", { refreshEvery: DASHBOARD_REFRESH });
-  // Mientras se guarda, los botones quedan deshabilitados para no tocar dos veces
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [completeError, setCompleteError] = useState<string | null>(null);
@@ -82,7 +77,7 @@ export default function PacientHome() {
       </section>
 
       <div className={ui.grid}>
-        <MyMedicationCard />
+        <TodayIntakes />
 
         <section className={`${ui.card} ${ui.cardCol} ${ui.span5}`} aria-labelledby="today-title">
           <h2 id="today-title" className={ui.cardTitle}>
@@ -116,7 +111,6 @@ export default function PacientHome() {
 
           {today.data && today.data.length > 0 && (
             <ul className={ui.list}>
-              {/* Una actividad repetida tiene el mismo id cada día: se suma la fecha original */}
               {today.data.map((item) => (
                 <li key={`${item.activityId}-${item.originalDate}`} className={ui.row}>
                   <span className={`${ui.circle} ${ui.tSoft}`} aria-hidden="true">
@@ -175,14 +169,12 @@ export default function PacientHome() {
             <Phone size={24} aria-hidden="true" /> Necesito ayuda · SOS
           </h2>
           <p>Si necesitás asistencia, presioná este botón.</p>
-          {/* TEMPORAL: el envío real de la alerta llega con el módulo de Alertas y SOS */}
           <button className={`${ui.btn} ${ui.btnWhite} ${ui.btnBlock}`}>Enviar alerta</button>
         </section>
       </section>
 
-    
-
-        <MyGroupsCard/>
+      <MyMedicationCard />
+      <MyGroupsCard />
     </AppLayout>
   );
 }

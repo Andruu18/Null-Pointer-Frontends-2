@@ -1,5 +1,6 @@
 // Un tratamiento, tal como lo devuelve GET /groups/:groupId/people/:personId/treatments
 export type Treatment = {
+  times?: string[];
   _id: string;
   name: string;
   dose: string;
