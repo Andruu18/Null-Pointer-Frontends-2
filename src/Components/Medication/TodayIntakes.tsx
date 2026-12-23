@@ -9,7 +9,8 @@ type Intake = {
     name: string;
     dose: string;
     scheduledAt: string;
-    status: "PENDING" | "CONFIRMED" | "OVERDUE";
+    status: "PENDING" | "CONFIRMED" | "OVERDUE" | "SKIPPED";
+    snoozedUntil?: string;
 };
 
 const formatTime = (date: string) =>
@@ -24,7 +25,8 @@ export default function TodayIntakes() {
     const [saving, setSaving] = useState(false);
     const [confirmError, setConfirmError] = useState<string | null>(null);
     const [notice, setNotice] = useState<string | null>(null);
-    const pending = intakes.data?.filter((i) => i.status !== "CONFIRMED") ?? [];
+    const pending = intakes.data?.filter((i) => i.status !== "CONFIRMED" && i.status !== "SKIPPED") ?? [];
+    const [toSkip, setToSkip] = useState<string | null>(null);
 
     const handleConfirm = async (intake: Intake) => {
         setSaving(true);
@@ -37,6 +39,26 @@ export default function TodayIntakes() {
             setConfirmError(error instanceof Error ? error.message : "No se pudo confirmar");
         } finally {
             setSaving(false);
+            intakes.reload();
+        }
+    };
+
+    const handleAction = async (intake: Intake, action: "postpone" | "skip") => {
+        setSaving(true);
+        setConfirmError(null);
+        setNotice(null);
+        try {
+            await patchJson(`/intakes/${intake._id}/${action}`, action === "postpone" ? { minutes: 30 } : undefined);
+            setNotice(
+                action === "postpone"
+                    ? `Pospusimos el aviso de ${intake.name} 30 minutos.`
+                    : `Anotamos que omitiste ${intake.name}.`,
+            );
+        } catch (error) {
+            setConfirmError(error instanceof Error ? error.message : "No se pudo guardar");
+        } finally {
+            setSaving(false);
+            setToSkip(null);
             intakes.reload();
         }
     };
@@ -65,7 +87,7 @@ export default function TodayIntakes() {
             <p role="status" className={ui.lead}>{notice}</p>
             {intakes.data?.length === 0 && <p className={ui.lead}>No tenés tomas para hoy.</p>}
             {intakes.data && intakes.data.length > 0 && pending.length === 0 && (
-                <p className={ui.lead}>Ya tomaste todo lo de hoy.</p>
+                <p className={ui.lead}>No te quedan tomas pendientes hoy.</p>
             )}
 
             {pending.map((intake) => (
@@ -76,6 +98,7 @@ export default function TodayIntakes() {
                     <div className={ui.rowText}>
                         <strong>{intake.name}</strong>
                         <span>{formatTime(intake.scheduledAt)} · {intake.dose}</span>
+                        {intake.snoozedUntil && <span>Pospuesta hasta las {formatTime(intake.snoozedUntil)}</span>}
                     </div>
                     <button
                         type="button"
@@ -85,6 +108,26 @@ export default function TodayIntakes() {
                         onClick={() => handleConfirm(intake)}
                     >
                         <Check size={20} aria-hidden="true" /> Ya lo tomé
+                    </button>
+                    <button
+                        type="button"
+                        className={`${ui.btn} ${ui.btnOutline}`}
+                        aria-label={`Posponer 30 minutos: ${intake.name}`}
+                        disabled={saving}
+                        onClick={() => handleAction(intake, "postpone")}
+                    >
+                        Posponer 30 min
+                    </button>
+                    <button
+                        type="button"
+                        className={`${ui.btn} ${ui.btnOutline}`}
+                        aria-label={`${toSkip === intake._id ? "Confirmar que omito" : "Omitir"}: ${intake.name}`}
+                        disabled={saving}
+                        onClick={() =>
+                            toSkip === intake._id ? handleAction(intake, "skip") : setToSkip(intake._id)
+                        }
+                    >
+                        {toSkip === intake._id ? "Sí, omitir" : "Omitir"}
                     </button>
                 </div>
             ))}
