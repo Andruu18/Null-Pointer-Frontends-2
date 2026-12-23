@@ -74,3 +74,12 @@
 .sos__dialogo::backdrop {
   background: rgb(0 0 0 / 0.6);
 }
+.sos__enlace {
+  color: inherit;
+  font-weight: 700;
+}
+
+.sos__boton:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}

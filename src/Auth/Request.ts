@@ -20,14 +20,13 @@ async function request<T>(path: string, method: Method = "GET", data?: unknown):
       body: data !== undefined ? JSON.stringify(data) : undefined,
     });
   } catch {
-    // El servidor no respondió (backend apagado, sin internet o CORS)
     throw new Error("No se pudo conectar con el servidor");
   }
 
-  // Si la respuesta no es JSON, usamos un objeto vacío
+
   const body: unknown = await res.json().catch(() => ({}));
 
-  // Token vencido o inválido: se limpia la sesión y se vuelve al login
+
   if (res.status === 401 && token) {
     clearToken();
     clearActiveGroup();

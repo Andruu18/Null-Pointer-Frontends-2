@@ -12,14 +12,15 @@ export const ROLE_LABEL: Record<Role, string> = {
   "OLDER-ADULT": "Adulto mayor",
 };
 
+// Los permisos que se pueden elegir
 export const CATEGORIES: { value: ConsentCategory; label: string; help: string }[] = [
   { value: "AGENDA", label: "Agenda", help: "Actividades y turnos" },
   { value: "MEDICATION", label: "Medicación", help: "Remedios y tomas" },
   { value: "TRACKING", label: "Seguimiento", help: "Observaciones y cómo va tu día" },
   { value: "ALERTS", label: "Alertas", help: "Avisos y pedidos de ayuda" },
-  { value: "LOCATION", label: "Ubicación", help: "Dónde estás en una emergencia" },
 ];
 
+// Ubicación queda acá para los cambios viejos que aparecen en el historial
 export const CATEGORY_LABEL: Record<ConsentCategory, string> = {
   AGENDA: "Agenda",
   MEDICATION: "Medicación",
@@ -71,14 +72,13 @@ export const describeAction = (item: GroupLogItem) => {
     case "MEMBER-REMOVED":
       return `quitó del grupo a ${target}`;
     case "MEMBER-LEFT":
-      return "salió del grupo"   
-     case "CONSENT-GRANTED":
+      return "salió del grupo";
+    case "CONSENT-GRANTED":
       return `le permitió ver ${categoryName(item.detail)} a ${target}`;
     case "CONSENT-REVOKED":
       return `le quitó el permiso de ver ${categoryName(item.detail)} a ${target}`;
   }
 };
-
 
 export type HistoryFilter = "ALL" | "MEMBERS" | "INVITATIONS" | "PERMISSIONS" | "GROUP";
 

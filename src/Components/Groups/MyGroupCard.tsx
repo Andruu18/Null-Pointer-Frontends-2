@@ -12,7 +12,7 @@ import ui from "../../Pages/Dashboard.module.css";
 
 
 type Props = {
-  onSelect?: (groupId: string) => void; // avisa a la pantalla que se eligió otro grupo
+  onSelect?: (groupId: string) => void;
 };
 
 export default function MyGroupsCard({ onSelect }: Props) {

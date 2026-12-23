@@ -28,7 +28,7 @@ export default function PhotoEditor({ children }: { children: ReactNode }) {
 
   const handleFile = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-    event.target.value = ""; // permite volver a elegir la misma foto
+    event.target.value = "";
     if (file) void run(() => saveAvatar(file), "Guardamos tu foto.");
   };
 
