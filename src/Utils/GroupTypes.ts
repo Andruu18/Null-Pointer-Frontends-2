@@ -21,7 +21,11 @@ export type Member = {
 };
 
 // Adulto mayor de un grupo, tal como lo devuelve GET /groups/:groupId/people
-export type Person = Pick<Member, "userId" | "name" | "lastname">;
+export type Person = {
+  userId: string;
+  name: string;
+  lastname: string;
+};
 
 export type InvitationStatus = "PENDING" | "ACCEPTED" | "REJECTED" | "EXPIRED";
 

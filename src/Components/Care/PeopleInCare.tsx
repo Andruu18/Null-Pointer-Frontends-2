@@ -5,8 +5,12 @@ import { getInitials } from "../../Utils/Initials";
 import PersonMedication from "./PersonMedication";
 import ui from "../../Pages/Dashboard.module.css";
 
+type Props = {
+  group: MyGroup;
+};
+
 // Adultos mayores del grupo activo
-export default function PeopleInCare({ group }: { group: MyGroup }) {
+export default function PeopleInCare({ group }: Props) {
   const { data: people, loading, error, reload } = useApi<Person[]>(
     `/groups/${group._id}/people`,
     { refreshEvery: DASHBOARD_REFRESH },
@@ -21,7 +25,6 @@ export default function PeopleInCare({ group }: { group: MyGroup }) {
         <span className={`${ui.pill} ${ui.pillSoft}`}>{group.name}</span>
       </div>
 
-      {loading && <p className={ui.lead}>Cargando personas...</p>}
       {error && (
         <p role="alert" className={ui.lead}>
           {error}{" "}
@@ -30,26 +33,27 @@ export default function PeopleInCare({ group }: { group: MyGroup }) {
           </button>
         </p>
       )}
-      {people?.length === 0 && (
+      {loading ? (
+        <p className={ui.lead}>Cargando personas...</p>
+      ) : people?.length === 0 ? (
         <p className={ui.lead}>
           Todavía no hay personas mayores en este grupo. Invitalas desde Mis grupos.
         </p>
-      )}
-
-      {people?.map((person) => {
-        const fullName = `${person.name} ${person.lastname}`;
-        return (
-          <article key={person.userId} className={ui.note} aria-label={fullName}>
+      ) : (
+        people?.map((person) => (
+          <article key={person.userId} className={ui.note}>
             <div className={ui.row}>
               <span className={`${ui.circle} ${ui.tPrimary}`} aria-hidden="true">
-                {getInitials(fullName)}
+                {getInitials(`${person.name} ${person.lastname}`)}
               </span>
-              <h3 className={ui.cardTitle}>{fullName}</h3>
+              <h3 className={ui.cardTitle}>
+                {person.name} {person.lastname}
+              </h3>
             </div>
             <PersonMedication groupId={group._id} person={person} />
           </article>
-        );
-      })}
+        ))
+      )}
     </section>
   );
 }

@@ -5,11 +5,10 @@ import { getCurrentTreatments } from "../../Utils/Treatments";
 import type { Treatment } from "../../Utils/TreatmentTypes";
 import ui from "../../Pages/Dashboard.module.css";
 
-type Props = { groupId: string; person: Person };
-
-// "1 comprimido · 08:00, 20:00", o solo la dosis si no tiene horarios cargados
-const formatDetail = (treatment: Treatment) =>
-  [treatment.dose, treatment.times?.join(", ")].filter(Boolean).join(" · ");
+type Props = {
+  groupId: string;
+  person: Person;
+};
 
 // Medicación vigente de una persona. Si no autorizó verla, el backend responde
 // 403 y se muestra su mensaje
@@ -18,25 +17,29 @@ export default function PersonMedication({ groupId, person }: Props) {
     `/groups/${groupId}/people/${person.userId}/treatments`,
     { refreshEvery: DASHBOARD_REFRESH },
   );
-  const current = getCurrentTreatments(data ?? []);
+  const treatments = getCurrentTreatments(data ?? []);
 
-  if (loading) return <p className={ui.lead}>Cargando medicación...</p>;
   if (error) return <p className={ui.lead}>{error}.</p>;
-  if (current.length === 0) {
-    return <p className={ui.lead}>No tiene medicación indicada para hoy.</p>;
-  }
 
-  return (
+  return loading ? (
+    <p className={ui.lead}>Cargando medicación...</p>
+  ) : treatments.length === 0 ? (
+    <p className={ui.lead}>No tiene medicación indicada para hoy.</p>
+  ) : (
     <ul className={ui.list}>
-      {current.map((t) => (
-        <li key={t._id} className={ui.row}>
+      {treatments.map((treatment) => (
+        <li key={treatment._id} className={ui.row}>
           <span className={`${ui.circle} ${ui.tCream}`} aria-hidden="true">
             <Pill size={22} />
           </span>
           <div className={ui.rowText}>
-            <strong>{t.name}</strong>
-            <span>{formatDetail(t)}</span>
-            <span>{t.instructions}</span>
+            <strong>
+              {treatment.name} · {treatment.dose}
+            </strong>
+            {treatment.times && treatment.times.length > 0 && (
+              <span>Horarios: {treatment.times.join(", ")}</span>
+            )}
+            <span>{treatment.instructions}</span>
           </div>
         </li>
       ))}

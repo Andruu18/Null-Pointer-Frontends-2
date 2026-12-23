@@ -11,8 +11,9 @@ import { getGroupHomePath } from "../../Utils/Navigation";
 import ui from "../../Pages/Dashboard.module.css";
 
 
-// onSelect le avisa a la pantalla que se eligió otro grupo
-type Props = { onSelect?: (groupId: string) => void };
+type Props = {
+  onSelect?: (groupId: string) => void; // avisa a la pantalla que se eligió otro grupo
+};
 
 export default function MyGroupsCard({ onSelect }: Props) {
   const user = getTokenPayload();

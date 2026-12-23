@@ -15,8 +15,8 @@ export default function CaregiverHome() {
   const user = getTokenPayload();
   const { data: groups } = useApi<MyGroup[]>("/groups", { refreshEvery: DASHBOARD_REFRESH });
   // El grupo elegido se guarda acá para actualizar el panel cuando cambia
-  const [activeId, setActiveId] = useState(() => getActiveGroup()?.id);
-  const active = groups?.find((g) => g._id === activeId) ?? groups?.[0];
+  const [activeId, setActiveId] = useState(getActiveGroup()?.id);
+  const activeGroup = groups?.find((group) => group._id === activeId) ?? groups?.[0];
 
   return (
     <AppLayout nav={getNav(user?.role)} navLabel={getNavLabel(user?.role)}>
@@ -29,7 +29,7 @@ export default function CaregiverHome() {
 
       <div className={ui.grid}>
         <div className={`${ui.stack} ${ui.span8}`}>
-          {active && <PeopleInCare key={active._id} group={active} />}
+          {activeGroup && <PeopleInCare group={activeGroup} />}
           <MyGroupsCard onSelect={setActiveId} />
         </div>
 
