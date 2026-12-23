@@ -29,11 +29,11 @@ export type NavItem = {
 type Props = {
   nav: NavItem[];
   navLabel: string;
-  groupLabel?: string; // nombre del grupo activo; si no viene, se usa el guardado
+  groupLabel?: string;
   children: ReactNode;
 };
 
-// Lugares en la barra de abajo del celular (si hay más, el último es "Más")
+
 const MOBILE_SLOTS = 4;
 
 function AccessibilityMenu() {
@@ -54,7 +54,7 @@ function AccessibilityMenu() {
       <Popover.Portal>
         <Popover.Content
           className={styles.a11yPanel}
-          // Si no entra en la pantalla (por ejemplo, con letra grande), se desliza
+
           style={{
             display: "grid",
             gap: "0.75rem",

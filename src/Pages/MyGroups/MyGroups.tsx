@@ -25,10 +25,10 @@ export default function MyGroups() {
   );
   const [notice, setNotice] = useState<string | null>(null);
 
-  // El paciente no crea grupos: entra por invitación
+
   const canCreate = user?.role !== "OLDER-ADULT";
 
-  // Si el grupo guardado ya no está en la lista, el activo es el primero
+
   const active = groups
     ? (groups.find((g) => g._id === activeId) ?? groups[0] ?? null)
     : null;

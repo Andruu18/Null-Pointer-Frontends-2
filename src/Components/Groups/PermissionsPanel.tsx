@@ -73,7 +73,6 @@ export default function PermissionsPanel({ groupId, personId }: Props) {
       );
       history.reload();
     } catch (err) {
-      // Si falló, el interruptor vuelve a como estaba
       setOverrides((prev) => ({ ...prev, [key]: !next }));
       setError(err instanceof Error ? err.message : "No se pudo guardar el permiso");
     } finally {

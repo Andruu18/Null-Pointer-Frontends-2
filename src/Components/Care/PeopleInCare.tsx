@@ -10,7 +10,7 @@ type Props = {
   group: MyGroup;
 };
 
-// Adultos mayores del grupo activo
+
 export default function PeopleInCare({ title, group }: Props) {
   const { data: people, loading, error, reload } = useApi<Person[]>(
     `/groups/${group._id}/people`,

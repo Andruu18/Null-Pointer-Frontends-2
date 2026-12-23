@@ -53,7 +53,7 @@
   font-size: 17px;
   border: 2px solid var(--border);
   border-radius: 10px;
-  background: #fff;
+  background: var(--surface);
   color: var(--text-h);
 }
 
@@ -142,7 +142,7 @@
   min-height: 52px;
   font-size: 18px;
   font-weight: 600;
-  color: #fff;
+  color: var(--on-color);
   background: var(--primary);
   border: none;
   border-radius: 10px;
@@ -173,4 +173,25 @@
   color: var(--primary-hover);
   font-weight: 600;
   text-decoration: underline;
+}
+
+.checks {
+  display: grid;
+  gap: 4px;
+  margin: -8px 0 18px;
+  padding: 0;
+  list-style: none;
+  font-size: 16px;
+  color: var(--text-muted);
+}
+
+.checks li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.checkOk {
+  font-weight: 600;
+  color: var(--primary-hover);
 }

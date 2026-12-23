@@ -82,14 +82,14 @@ export default function GroupHistory() {
   );
 }
 
-// ---------- Lista con filtros y "Ver más" ----------
+
 function HistoryList({ groupId }: { groupId: string }) {
   const titleId = useId();
   const filterLabelId = useId();
   const path = `/groups/${groupId}/history`;
   const first = useApi<GroupHistoryPage>(path);
 
-  // Páginas que se traen con "Ver más"
+ 
   const [more, setMore] = useState<GroupLogItem[]>([]);
   const [nextBefore, setNextBefore] = useState<string | null | undefined>(
     undefined,
@@ -99,7 +99,7 @@ function HistoryList({ groupId }: { groupId: string }) {
   const [filter, setFilter] = useState<HistoryFilter>("ALL");
 
   const items = [...(first.data?.items ?? []), ...more];
-  // Mientras no se pidió "Ver más", la página siguiente es la de la primera respuesta
+
   const cursor =
     nextBefore === undefined ? (first.data?.nextBefore ?? null) : nextBefore;
   const visible = items.filter((item) => matchesFilter(item.action, filter));
@@ -212,7 +212,7 @@ function HistoryList({ groupId }: { groupId: string }) {
   );
 }
 
-// Color de la etiqueta según el rol de quien hizo la acción
+
 const ROLE_PILL: Record<Role, string> = {
   "OLDER-ADULT": ui.pillWine,
   CAREGIVER: ui.pillGreen,

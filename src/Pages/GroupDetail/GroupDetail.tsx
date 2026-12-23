@@ -35,13 +35,12 @@ export default function GroupDetail() {
   const { data: groups, loading, error, reload } = useApi<MyGroup[]>("/groups");
 
   const active = groups ? pickActiveGroup(groups) : null;
-  // Pide los integrantes del último grupo a la vez que la lista de grupos, para no esperar dos veces
   const savedId = getActiveGroup()?.id;
   useApi<Member[]>(`/groups/${savedId}/members`, { enabled: Boolean(savedId) });
   const activeId = active?._id;
   const activeName = active?.name;
 
-  // Guarda el grupo que se está mostrando como grupo activo del dispositivo
+
   useEffect(() => {
     if (activeId && activeName)
       setActiveGroup({ id: activeId, name: activeName });
@@ -52,7 +51,7 @@ export default function GroupDetail() {
     reload();
   };
 
-  // Al eliminar el grupo se vuelve a "Mis grupos"
+
   const handleDeleted = () => {
     clearActiveGroup();
     navigate("/grupos", { replace: true });
@@ -180,7 +179,7 @@ export default function GroupDetail() {
             />
           )}
 
-          {/* Solo quien creó el grupo puede eliminarlo */}
+
           {user && active.createdBy?._id === user.id && (
             <DeleteGroup
               key={`delete-${active._id}`}
@@ -195,7 +194,7 @@ export default function GroupDetail() {
   );
 }
 
-// ---------- Sin grupo todavía ----------
+
 function NoGroup({
   canCreate,
   onCreated,
@@ -254,7 +253,7 @@ function NoGroup({
   );
 }
 
-// ---------- Editar el nombre (solo administradores) ----------
+
 function RenameGroup({
   groupId,
   currentName,
@@ -351,7 +350,6 @@ function RenameGroup({
   );
 }
 
-// ---------- Eliminar el grupo (solo quien lo creó) ----------
 function DeleteGroup({
   groupId,
   groupName,

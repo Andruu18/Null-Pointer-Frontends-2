@@ -12,7 +12,7 @@ import ui from "../Group.module.css";
 export default function Profile() {
   const user = getTokenPayload();
   const { data: profile, loading, error, reload } = useApi<ProfileData>("/me");
-  const [saves, setSaves] = useState(0); // cuántas veces guardó en esta visita
+  const [saves, setSaves] = useState(0); 
 
   const handleSaved = () => {
     setSaves((count) => count + 1);
@@ -20,7 +20,7 @@ export default function Profile() {
   };
 
   return (
-    // Con la key, el menú y las iniciales de arriba toman el nombre nuevo
+
     <AppLayout key={saves} nav={getNav(user?.role)} navLabel={getNavLabel(user?.role)}>
       <header className={ui.pageHeader}>
         <div className={ui.titleRow}>

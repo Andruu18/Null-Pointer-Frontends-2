@@ -1,6 +1,6 @@
 import { getTokenPayload } from "../Auth/token";
 
-// Grupo con el que la persona está trabajando, guardado en este dispositivo
+
 const KEY = "cerca_active_group";
 
 export type ActiveGroup = { id: string; name: string };
@@ -11,7 +11,6 @@ export const getActiveGroup = (): ActiveGroup | null => {
     const raw = localStorage.getItem(KEY);
     if (!raw) return null;
     const saved = JSON.parse(raw) as Stored;
-    // Si en el dispositivo inició sesión otra persona, no se usa su grupo
     const user = getTokenPayload();
     if (!user || saved.userId !== user.id) return null;
     return { id: saved.id, name: saved.name };
@@ -38,7 +37,6 @@ export const clearActiveGroup = () => {
   }
 };
 
-// Elige el grupo guardado si sigue en la lista; si no, el primero
 export const pickActiveGroup = <G extends { _id: string }>(groups: G[]): G | null => {
   if (groups.length === 0) return null;
   const saved = getActiveGroup();

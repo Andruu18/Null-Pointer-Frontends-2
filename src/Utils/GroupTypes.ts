@@ -20,7 +20,6 @@ export type Member = {
   joinedAt: string;
 };
 
-// Adulto mayor de un grupo, tal como lo devuelve GET /groups/:groupId/people
 export type Person = {
   userId: string;
   name: string;

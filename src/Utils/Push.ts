@@ -64,7 +64,6 @@ export async function subscribeToPush() {
   await navigator.serviceWorker.register("/sw.js");
   const registration = await navigator.serviceWorker.ready;
 
-  // Si quedó una suscripción anterior, se reemplaza
   await (await registration.pushManager.getSubscription())?.unsubscribe();
   const subscription = await registration.pushManager.subscribe({
     userVisibleOnly: true,

@@ -1,4 +1,4 @@
-// Una ocurrencia de la agenda, tal como la devuelve GET /agenda/day
+
 export type AgendaItem = {
   activityId: string;
   originalDate: string;

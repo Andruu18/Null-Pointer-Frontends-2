@@ -10,8 +10,7 @@ type Props = {
   person: Person;
 };
 
-// Medicación vigente de una persona. Si no autorizó verla, el backend responde
-// 403 y se muestra su mensaje
+
 export default function PersonMedication({ groupId, person }: Props) {
   const { data, loading, error } = useApi<Treatment[]>(
     `/groups/${groupId}/people/${person.userId}/treatments`,

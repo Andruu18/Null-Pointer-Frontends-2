@@ -1,28 +1,37 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { Link, Navigate, useNavigate } from "react-router";
-import { isLoggedIn,setToken } from "../../Auth/token";
+import { Link, Navigate, useLocation, useNavigate } from "react-router";
+import { isLoggedIn, setToken } from "../../Auth/token";
 import { postJson } from "../../Auth/Request";
 import { takeAfterLogin } from "../../Auth/AfteLogin";
+import PasswordField from "../../Components/PasswordField/PasswordField";
+import { USER_RULES } from "../../Utils/UserRules";
 import styles from "./Login.module.css";
 
 type LoginForm = { email: string; password: string };
 
 export default function Login() {
   const navigate = useNavigate();
+  const newEmail = (useLocation().state as { newEmail?: string } | null)?.newEmail;
   const [serverError, setServerError] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<LoginForm>();
+  } = useForm<LoginForm>({
+    mode: "onTouched", 
+    defaultValues: { email: newEmail ?? "", password: "" },
+  });
 
   if (isLoggedIn()) return <Navigate to="/" replace />;
 
   const onSubmit = async (data: LoginForm) => {
     setServerError(null);
     try {
-      const body = await postJson<{ token?: string }>("/login", data);
+      const body = await postJson<{ token?: string }>("/login", {
+        ...data,
+        email: data.email.trim(),
+      });
       if (!body.token) {
         setServerError("El servidor no devolvió un token");
         return;
@@ -44,6 +53,12 @@ export default function Login() {
           <p>Iniciá sesión para continuar</p>
         </div>
 
+        {newEmail && (
+          <p className={styles.success} role="status">
+            ¡Tu cuenta está lista! Ingresá con tu contraseña.
+          </p>
+        )}
+
         <form onSubmit={handleSubmit(onSubmit)} noValidate>
           <div className={styles.field}>
             <label htmlFor="email">Correo electrónico</label>
@@ -52,38 +67,22 @@ export default function Login() {
               type="email"
               autoComplete="email"
               aria-invalid={errors.email ? "true" : "false"}
-              {...register("email", {
-                required: "El correo es obligatorio",
-                pattern: {
-                  value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                  message: "El correo no es válido",
-                },
-              })}
+              aria-describedby={errors.email ? "email-error" : undefined}
+              {...register("email", USER_RULES.email)}
             />
             {errors.email && (
-              <p className={styles.fieldError} role="alert">
+              <p id="email-error" className={styles.fieldError} role="alert">
                 {errors.email.message}
               </p>
             )}
           </div>
 
-          <div className={styles.field}>
-            <label htmlFor="password">Contraseña</label>
-            <input
-              id="password"
-              type="password"
-              autoComplete="current-password"
-              aria-invalid={errors.password ? "true" : "false"}
-              {...register("password", {
-                required: "La contraseña es obligatoria",
-              })}
-            />
-            {errors.password && (
-              <p className={styles.fieldError} role="alert">
-                {errors.password.message}
-              </p>
-            )}
-          </div>
+          <PasswordField
+            label="Contraseña"
+            autoComplete="current-password"
+            registration={register("password", { required: "La contraseña es obligatoria" })}
+            error={errors.password?.message}
+          />
 
           {serverError && (
             <div className={styles.formError} role="alert">

@@ -5,7 +5,6 @@ import {
   Check,
   ShieldAlert,
   Sun,
-  Users,
 } from "lucide-react";
 import AppLayout from "../../Components/AppLayout/AppLayout";
 import { BotonSOS } from "../../Components/BotonSOS/ButtonSOS";
@@ -144,16 +143,6 @@ export default function PacientHome() {
       </div>
 
       <section className={ui.quickRow} aria-label="Accesos rápidos">
-        <NavLink to="/grupo" className={ui.quickCard}>
-          <span className={`${ui.circle} ${ui.circleLg} ${ui.tSoft}`} aria-hidden="true">
-            <Users size={26} />
-          </span>
-          <span className={ui.quickText}>
-            <strong>Mi grupo</strong>
-            <span>Tu familia y quién ve qué</span>
-          </span>
-        </NavLink>
-
         <NavLink to="/estafa" className={ui.quickCard}>
           <span className={`${ui.circle} ${ui.circleLg} ${ui.tSoft}`} aria-hidden="true">
             <ShieldAlert size={26} />

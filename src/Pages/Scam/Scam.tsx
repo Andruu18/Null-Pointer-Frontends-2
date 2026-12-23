@@ -19,7 +19,7 @@ type ScamResult = {
   disclaimer: string;
 };
 
-// Ícono y texto además del color, para que se entienda sin distinguir colores
+
 const RISK = {
   LOW: {
     title: "Riesgo bajo",
@@ -53,7 +53,7 @@ export default function Scam() {
     formState: { errors, isSubmitting },
   } = useForm<ScamForm>();
 
-  // Bajamos hasta el resultado para que no quede escondido en pantallas chicas
+
   useEffect(() => {
     if (result) resultRef.current?.scrollIntoView();
   }, [result]);
@@ -78,13 +78,11 @@ export default function Scam() {
       }
       setResult(body);
     } catch {
-      // fetch falla solo si no hay conexión con el servidor
       setServerError("No se pudo conectar con el servidor. Probá de nuevo");
     }
   };
 
   const handleReset = () => {
-    // setValue y no reset(): con reset, pegar el mismo mensaje otra vez no se detecta
     setValue("message", "");
     setResult(null);
     setServerError(null);

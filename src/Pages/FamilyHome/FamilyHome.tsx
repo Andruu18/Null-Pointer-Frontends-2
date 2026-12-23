@@ -14,7 +14,6 @@ import ui from "../Dashboard.module.css";
 export default function FamilyHome() {
   const user = getTokenPayload();
   const { data: groups } = useApi<MyGroup[]>("/groups", { refreshEvery: DASHBOARD_REFRESH });
-  // El grupo elegido se guarda acá para actualizar el resumen cuando cambia
   const [activeId, setActiveId] = useState(getActiveGroup()?.id);
   const activeGroup = groups?.find((group) => group._id === activeId) ?? groups?.[0];
 

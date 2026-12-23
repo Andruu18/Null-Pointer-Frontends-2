@@ -52,7 +52,7 @@ function CurrentTreatments({ groupId, personId }: { groupId: string; personId: s
   );
 }
 
-// Medicación vigente del adulto mayor que inició sesión
+
 export default function MyMedicationCard() {
   const user = getTokenPayload();
   const { data: groups, loading, error, reload } = useApi<MyGroup[]>("/groups", {

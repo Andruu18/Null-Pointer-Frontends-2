@@ -1,8 +1,11 @@
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { Link, Navigate, useNavigate } from "react-router";
+import { Check, Circle } from "lucide-react";
 import { isLoggedIn, type Role } from "../../Auth/token";
 import { postJson } from "../../Auth/Request";
+import PasswordField from "../../Components/PasswordField/PasswordField";
+import { newPasswordRules, PASSWORD_CHECKS, USER_RULES } from "../../Utils/UserRules";
 import styles from "./Register.module.css";
 
 type RegisterForm = {
@@ -11,8 +14,16 @@ type RegisterForm = {
   email: string;
   phone: string;
   password: string;
+  confirmPassword: string;
   role: Role;
 };
+
+const FIELDS = [
+  { name: "name", label: "Nombre", type: "text", autoComplete: "given-name" },
+  { name: "lastname", label: "Apellido", type: "text", autoComplete: "family-name" },
+  { name: "email", label: "Correo electrónico", type: "email", autoComplete: "email" },
+  { name: "phone", label: "Teléfono (con código de área)", type: "tel", autoComplete: "tel" },
+] as const;
 
 const ROLES: { value: Role; label: string; help: string }[] = [
   { value: "CAREGIVER", label: "Cuidador/a", help: "Gestiono agenda y medicación" },
@@ -26,16 +37,23 @@ export default function Register() {
   const {
     register,
     handleSubmit,
+    control,
     formState: { errors, isSubmitting },
-  } = useForm<RegisterForm>();
+  } = useForm<RegisterForm>({
+    mode: "onTouched",
+    defaultValues: { password: "", confirmPassword: "" },
+  });
+  const password = useWatch({ control, name: "password" });
 
   if (isLoggedIn()) return <Navigate to="/" replace />;
 
   const onSubmit = async (data: RegisterForm) => {
     setServerError(null);
+    const { name, lastname, phone, password, role } = data;
+    const email = data.email.trim();
     try {
-      await postJson("/register", data);
-      navigate("/login", { replace: true });
+      await postJson("/register", { name, lastname, email, phone, password, role });
+      navigate("/login", { replace: true, state: { newEmail: email } });
     } catch (error) {
       setServerError(
         error instanceof Error ? error.message : "No se pudo conectar con el servidor",
@@ -52,88 +70,64 @@ export default function Register() {
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} noValidate>
-          <div className={styles.field}>
-            <label htmlFor="name">Nombre</label>
-            <input
-              id="name"
-              autoComplete="given-name"
-              aria-invalid={errors.name ? "true" : "false"}
-              {...register("name", { required: "El nombre es obligatorio" })}
-            />
-            {errors.name && (
-              <p className={styles.fieldError} role="alert">{errors.name.message}</p>
-            )}
-          </div>
+          {FIELDS.map((field) => {
+            const error = errors[field.name];
+            return (
+              <div key={field.name} className={styles.field}>
+                <label htmlFor={field.name}>{field.label}</label>
+                <input
+                  id={field.name}
+                  type={field.type}
+                  autoComplete={field.autoComplete}
+                  aria-invalid={error ? "true" : "false"}
+                  aria-describedby={error ? `${field.name}-error` : undefined}
+                  {...register(field.name, USER_RULES[field.name])}
+                />
+                {error && (
+                  <p id={`${field.name}-error`} className={styles.fieldError} role="alert">
+                    {error.message}
+                  </p>
+                )}
+              </div>
+            );
+          })}
 
-          <div className={styles.field}>
-            <label htmlFor="lastname">Apellido</label>
-            <input
-              id="lastname"
-              autoComplete="family-name"
-              aria-invalid={errors.lastname ? "true" : "false"}
-              {...register("lastname", { required: "El apellido es obligatorio" })}
-            />
-            {errors.lastname && (
-              <p className={styles.fieldError} role="alert">{errors.lastname.message}</p>
-            )}
-          </div>
+          <PasswordField
+            label="Contraseña"
+            autoComplete="new-password"
+            registration={register("password", {
+              ...newPasswordRules,
+              deps: ["confirmPassword"],
+            })}
+            error={errors.password?.message}
+            describedBy="password-checks"
+          />
+          <ul id="password-checks" className={styles.checks}>
+            {PASSWORD_CHECKS.map(({ label, test }) => {
+              const ok = test(password);
+              return (
+                <li key={label} className={ok ? styles.checkOk : undefined}>
+                  {ok ? (
+                    <Check size={18} aria-label="Listo:" />
+                  ) : (
+                    <Circle size={18} aria-label="Falta:" />
+                  )}
+                  {label}
+                </li>
+              );
+            })}
+          </ul>
 
-          <div className={styles.field}>
-            <label htmlFor="email">Correo electrónico</label>
-            <input
-              id="email"
-              type="email"
-              autoComplete="email"
-              aria-invalid={errors.email ? "true" : "false"}
-              {...register("email", {
-                required: "El correo es obligatorio",
-                pattern: {
-                  value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                  message: "El correo no es válido",
-                },
-              })}
-            />
-            {errors.email && (
-              <p className={styles.fieldError} role="alert">{errors.email.message}</p>
-            )}
-          </div>
-
-          <div className={styles.field}>
-            <label htmlFor="phone">Teléfono</label>
-            <input
-              id="phone"
-              type="tel"
-              autoComplete="tel"
-              aria-invalid={errors.phone ? "true" : "false"}
-              {...register("phone", {
-                required: "El teléfono es obligatorio",
-                pattern: {
-                  value: /^[0-9+\-\s()]{6,20}$/,
-                  message: "El teléfono no es válido",
-                },
-              })}
-            />
-            {errors.phone && (
-              <p className={styles.fieldError} role="alert">{errors.phone.message}</p>
-            )}
-          </div>
-
-          <div className={styles.field}>
-            <label htmlFor="password">Contraseña (mínimo 8 caracteres)</label>
-            <input
-              id="password"
-              type="password"
-              autoComplete="new-password"
-              aria-invalid={errors.password ? "true" : "false"}
-              {...register("password", {
-                required: "La contraseña es obligatoria",
-                minLength: { value: 8, message: "Mínimo 8 caracteres" },
-              })}
-            />
-            {errors.password && (
-              <p className={styles.fieldError} role="alert">{errors.password.message}</p>
-            )}
-          </div>
+          <PasswordField
+            label="Repetí la contraseña"
+            autoComplete="new-password"
+            registration={register("confirmPassword", {
+              required: "Repetí la contraseña",
+              validate: (value, form) =>
+                value === form.password || "Las contraseñas no coinciden",
+            })}
+            error={errors.confirmPassword?.message}
+          />
 
           <fieldset className={styles.roleGroup}>
             <legend>¿Cómo vas a usar Cerca?</legend>
@@ -151,12 +145,16 @@ export default function Register() {
               </label>
             ))}
             {errors.role && (
-              <p className={styles.fieldError} role="alert">{errors.role.message}</p>
+              <p className={styles.fieldError} role="alert">
+                {errors.role.message}
+              </p>
             )}
           </fieldset>
 
           {serverError && (
-            <div className={styles.formError} role="alert">{serverError}</div>
+            <div className={styles.formError} role="alert">
+              {serverError}
+            </div>
           )}
 
           <button className={styles.submitBtn} type="submit" disabled={isSubmitting}>

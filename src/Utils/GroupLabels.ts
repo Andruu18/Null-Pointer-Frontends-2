@@ -12,7 +12,6 @@ export const ROLE_LABEL: Record<Role, string> = {
   "OLDER-ADULT": "Adulto mayor",
 };
 
-// Los permisos que se pueden elegir
 export const CATEGORIES: { value: ConsentCategory; label: string; help: string }[] = [
   { value: "AGENDA", label: "Agenda", help: "Actividades y turnos" },
   { value: "MEDICATION", label: "Medicación", help: "Remedios y tomas" },
@@ -20,7 +19,6 @@ export const CATEGORIES: { value: ConsentCategory; label: string; help: string }
   { value: "ALERTS", label: "Alertas", help: "Avisos y pedidos de ayuda" },
 ];
 
-// Ubicación queda acá para los cambios viejos que aparecen en el historial
 export const CATEGORY_LABEL: Record<ConsentCategory, string> = {
   AGENDA: "Agenda",
   MEDICATION: "Medicación",
@@ -44,7 +42,7 @@ export const formatDateTime = (iso: string) =>
     minute: "2-digit",
   });
 
-// En los permisos, "detail" trae la categoría (AGENDA, MEDICATION...)
+
 const categoryName = (detail: string | null) =>
   detail && detail in CATEGORY_LABEL
     ? CATEGORY_LABEL[detail as ConsentCategory].toLowerCase()

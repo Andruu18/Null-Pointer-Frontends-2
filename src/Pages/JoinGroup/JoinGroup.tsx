@@ -18,7 +18,7 @@ const normalizeCode = (value: string) => value.replace(/[\s-]/g, "").toUpperCase
 export default function JoinGroup() {
   const user = getTokenPayload();
 
-    // El código vive en la pantalla, no en la dirección
+
   const [code, setCode] = useState<string | null>(null);
 
   return (
@@ -41,7 +41,7 @@ export default function JoinGroup() {
   );
 }
 
-// ---------- Paso 1: escribir el código ----------
+
 function EnterCode({ onSubmit }: { onSubmit: (code: string) => void }) {
   const inputId = useId();
   const errorId = useId();
@@ -91,7 +91,7 @@ function EnterCode({ onSubmit }: { onSubmit: (code: string) => void }) {
   );
 }
 
-// ---------- Paso 2: ver la invitación y decidir ----------
+
 function InvitationCard({ code, onBack }: { code: string; onBack: () => void }) {
   const navigate = useNavigate();
   const titleId = useId();

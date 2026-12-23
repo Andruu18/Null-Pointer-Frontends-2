@@ -87,7 +87,7 @@ export default function MembersSection({
         </div>
       )}
 
-      {/* Los avisos de éxito se anuncian sin mover el foco */}
+  
       <div aria-live="polite">{notice && <p className={ui.success}>{notice}</p>}</div>
       {actionError && (
         <div className={ui.formError} role="alert">
