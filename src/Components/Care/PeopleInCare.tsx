@@ -1,0 +1,53 @@
+import { HeartHandshake } from "lucide-react";
+import { DASHBOARD_REFRESH, useApi } from "../../Hooks/useApi";
+import type { MyGroup, Person } from "../../Utils/GroupTypes";
+import { getInitials } from "../../Utils/Initials";
+import ui from "../../Pages/Dashboard.module.css";
+
+// Adultos mayores del grupo activo
+export default function PeopleInCare({ group }: { group: MyGroup }) {
+  const { data: people, loading, error, reload } = useApi<Person[]>(
+    `/groups/${group._id}/people`,
+    { refreshEvery: DASHBOARD_REFRESH },
+  );
+
+  return (
+    <section className={`${ui.card} ${ui.cardCol}`} aria-labelledby="people-title">
+      <div className={ui.cardHeader}>
+        <h2 id="people-title" className={ui.cardTitle}>
+          <HeartHandshake size={26} aria-hidden="true" /> Personas a tu cargo
+        </h2>
+        <span className={`${ui.pill} ${ui.pillSoft}`}>{group.name}</span>
+      </div>
+
+      {loading && <p className={ui.lead}>Cargando personas...</p>}
+      {error && (
+        <p role="alert" className={ui.lead}>
+          {error}{" "}
+          <button type="button" className={`${ui.btn} ${ui.btnOutline}`} onClick={reload}>
+            Reintentar
+          </button>
+        </p>
+      )}
+      {people?.length === 0 && (
+        <p className={ui.lead}>
+          Todavía no hay personas mayores en este grupo. Invitalas desde Mis grupos.
+        </p>
+      )}
+
+      {people?.map((person) => {
+        const fullName = `${person.name} ${person.lastname}`;
+        return (
+          <article key={person.userId} className={ui.note} aria-label={fullName}>
+            <div className={ui.row}>
+              <span className={`${ui.circle} ${ui.tPrimary}`} aria-hidden="true">
+                {getInitials(fullName)}
+              </span>
+              <h3 className={ui.cardTitle}>{fullName}</h3>
+            </div>
+          </article>
+        );
+      })}
+    </section>
+  );
+}
