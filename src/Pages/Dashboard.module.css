@@ -1,0 +1,507 @@
+/* ---------- Encabezados ---------- */
+.hero {
+  padding: 1.75rem 2rem;
+  border-radius: 1rem;
+  background:
+    radial-gradient(circle at 92% 15%, var(--cream), transparent 55%),
+    var(--primary-bg);
+}
+
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.titleRow h1 {
+  font-size: 2.25rem;
+}
+
+.lead {
+  margin-top: 0.4rem;
+  font-size: 1.2rem;
+  color: var(--text-muted);
+}
+
+.hero .lead {
+  color: var(--text-h);
+}
+
+.sun {
+  flex-shrink: 0;
+  color: #e8a317;
+}
+
+.chip {
+  padding: 0.3rem 0.9rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--wine);
+  background: var(--surface);
+  border: 1px solid var(--wine);
+  border-radius: 999px;
+}
+
+/* ---------- Grilla ---------- */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 1.25rem;
+  align-items: stretch;
+}
+
+.span4 { grid-column: span 4; }
+.span5 { grid-column: span 5; }
+.span7 { grid-column: span 7; }
+.span8 { grid-column: span 8; }
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+/* ---------- Tarjetas ---------- */
+.card {
+  padding: 1.25rem 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.cardCream {
+  background: var(--cream);
+}
+
+.cardTint {
+  background: var(--primary-bg);
+}
+
+.cardCol {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.cardCol > .btnBlock {
+  margin-top: auto;
+}
+
+.cardHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.cardTitle {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.3rem;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--primary-hover);
+}
+
+/* ---------- Etiquetas ---------- */
+.pill {
+  padding: 0.35rem 1rem;
+  font-size: 1rem;
+  font-weight: 700;
+  border-radius: 999px;
+}
+
+.pillWine {
+  color: #fff;
+  background: var(--wine);
+}
+
+.pillGreen {
+  color: #fff;
+  background: var(--primary);
+}
+
+.pillSoft {
+  color: var(--text-h);
+  background: var(--primary-bg);
+}
+
+/* ---------- Filas y listas ---------- */
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.list > li {
+  padding: 0.85rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.list > li:first-child {
+  padding-top: 0;
+  border-top: none;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.rowBoxed {
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+}
+
+.rowText {
+  flex: 1;
+  min-width: 10rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.rowText strong {
+  font-size: 1.15rem;
+}
+
+.rowText span {
+  font-size: 1.05rem;
+  color: var(--text-muted);
+}
+
+/* ---------- Círculos con ícono o iniciales ---------- */
+.circle {
+  width: 2.9rem;
+  height: 2.9rem;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  font-weight: 700;
+  border-radius: 50%;
+}
+
+.circleLg {
+  width: 3.4rem;
+  height: 3.4rem;
+}
+
+.tPrimary { color: #fff; background: var(--primary); }
+.tSoft { color: var(--primary-hover); background: var(--primary-bg); }
+.tCream { color: var(--wine); background: var(--cream); }
+.tWine { color: #fff; background: var(--wine); }
+
+/* ---------- Botones ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0.5rem 1.5rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.btn:focus-visible {
+  outline: 3px solid var(--text-h);
+  outline-offset: 3px;
+}
+
+.btnPrimary {
+  color: #fff;
+  background: var(--primary);
+}
+
+.btnPrimary:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+.btnPrimary:disabled {
+  background: var(--text-muted);
+  cursor: default;
+}
+
+.btnOutline {
+  color: var(--text-h);
+  background: var(--surface);
+  border-color: var(--primary);
+}
+
+.btnOutline:hover {
+  background: var(--primary-bg);
+}
+
+.btnWhite {
+  color: var(--wine);
+  background: #fff;
+}
+
+.btnWhite:hover {
+  background: var(--cream);
+}
+
+.btnBlock {
+  width: 100%;
+  min-height: 3.5rem;
+  font-size: 1.2rem;
+}
+
+/* ---------- Accesos rápidos ---------- */
+.quickGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.quickTile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 6rem;
+  padding: 0.75rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-h);
+  text-align: center;
+  background: var(--surface);
+  border-radius: 0.9rem;
+  text-decoration: none;
+}
+
+.quickTile svg {
+  color: var(--primary);
+}
+
+.quickTile:hover {
+  box-shadow: 0 0 0 3px var(--primary);
+}
+
+.quickTile:focus-visible,
+.quickCard:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Fila de tarjetas de acceso (pantalla del paciente) */
+.quickRow {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.25rem;
+  align-items: stretch;
+}
+
+.quickCard {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  color: var(--text-h);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  text-decoration: none;
+}
+
+.quickCard:hover {
+  background: var(--primary-bg);
+}
+
+.quickText {
+  display: flex;
+  flex-direction: column;
+}
+
+.quickText strong {
+  font-size: 1.2rem;
+}
+
+.quickText span {
+  font-size: 1.05rem;
+  color: var(--text-muted);
+}
+
+/* ---------- SOS ---------- */
+.sosCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1.25rem 1.5rem;
+  color: #fff;
+  background: var(--wine);
+  border-radius: 1rem;
+}
+
+.sosCard p {
+  font-size: 1.05rem;
+}
+
+.sosCard .btn {
+  margin-top: auto;
+}
+
+/* ---------- Notas y métricas ---------- */
+.note {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.9rem 1rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+}
+
+.noteMeta {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.note p {
+  font-size: 1.1rem;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.75rem;
+}
+
+.metric {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.9rem 0.5rem;
+  text-align: center;
+  background: var(--bg);
+  border-radius: 0.9rem;
+}
+
+.metricValue {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--primary-hover);
+}
+
+.metric span:last-child {
+  font-size: 1rem;
+  color: var(--text-muted);
+}
+
+/* ---------- Grupo familiar ---------- */
+.groupTitle {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.groupTitle > svg {
+  flex-shrink: 0;
+  color: var(--primary-hover);
+}
+
+.groupTitle p {
+  margin-top: 0.2rem;
+  font-size: 1.05rem;
+  color: var(--text-muted);
+}
+
+.members {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.member {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+}
+
+.member .rowText {
+  min-width: 0;
+}
+
+.member .rowText span {
+  font-size: 0.95rem;
+}
+
+/* ---------- Pantallas chicas ---------- */
+@media (max-width: 64rem) {
+  .span4,
+  .span5,
+  .span7,
+  .span8 {
+    grid-column: span 12;
+  }
+
+  .quickRow {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .sosCard {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 48rem) {
+  .titleRow h1 {
+    font-size: 1.75rem;
+  }
+
+  .hero {
+    padding: 1.25rem;
+  }
+
+  .quickRow {
+    grid-template-columns: 1fr;
+  }
+
+  .sosCard {
+    grid-column: auto;
+  }
+}
+
+/* Botones en el encabezado de una tarjeta */
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
