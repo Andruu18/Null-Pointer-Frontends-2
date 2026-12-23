@@ -3,12 +3,12 @@ import { NavLink } from "react-router";
 import {
   CalendarDays,
   Check,
-  Phone,
   ShieldAlert,
   Sun,
   Users,
 } from "lucide-react";
 import AppLayout from "../../Components/AppLayout/AppLayout";
+import { BotonSOS } from "../../Components/BotonSOS/ButtonSOS";
 import { patchJson } from "../../Auth/Request";
 import { getTokenPayload } from "../../Auth/token";
 import { getNav, getNavLabel } from "../../Utils/Navigation";
@@ -164,13 +164,7 @@ export default function PacientHome() {
           </span>
         </NavLink>
 
-        <section className={ui.sosCard} aria-labelledby="sos-title">
-          <h2 id="sos-title" className={ui.cardTitle}>
-            <Phone size={24} aria-hidden="true" /> Necesito ayuda · SOS
-          </h2>
-          <p>Si necesitás asistencia, presioná este botón.</p>
-          <button className={`${ui.btn} ${ui.btnWhite} ${ui.btnBlock}`}>Enviar alerta</button>
-        </section>
+        <BotonSOS />
       </section>
 
       <MyMedicationCard />
