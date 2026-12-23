@@ -29,7 +29,7 @@ export default function CaregiverHome() {
 
       <div className={ui.grid}>
         <div className={`${ui.stack} ${ui.span8}`}>
-          {activeGroup && <PeopleInCare group={activeGroup} />}
+          {activeGroup && <PeopleInCare title="Personas a tu cargo" group={activeGroup} />}
           <MyGroupsCard onSelect={setActiveId} />
         </div>
 
